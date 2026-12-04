@@ -1111,37 +1111,7 @@ bool AutoDriverCompute(float &steer, float &gas, float &brake, bool &nos) {
   }
   prevPos = myPos;
   Vec myRight{myFwd.z, 0, -myFwd.x};
-  float bestScore = 1e9f;
-  Vec target{0,0,0};
-  bool haveTarget = false;
-  {
-    std::lock_guard lock(g_lock);
-    for (auto &kv : g_conns) {
-      uint32_t conn = kv.first;
-      Mat body = ReadMat(conn + kConnBody);
-      Vec pos{body.m[12], body.m[13], body.m[14]};
-      float dCam = Length(pos - cam);
-      if (dCam < 2.0f) continue;
-      Vec to = pos - myPos;
-      float dist = Length(to);
-      if (dist < 3.0f) continue;
-      if (dist > 300.0f) continue;
-      float fwd = Dot(to, myFwd);
-      float right = Dot(to, myRight);
-      float a = 0.0f;
-      if (fwd > 1.0f) a = right / fwd;
-      if (a < 0) a = -a;
-      float score = dist + a * 40.0f;
-      if (fwd < -5.0f) score += 500.0f;
-      if (score < bestScore) { bestScore = score; target = pos; haveTarget = true; }
-    }
-  }
-  {
-    static Vec prevTarget{0,0,0};
-  static bool havePrevTarget = false;
-  // TAHAP 5 PATHSTATUS TIRUAN - smoothing (nyontek PC PATH_control)
-  static Vec smoothTarget{0,0,0};
-  static bool haveSmooth = false;
+  Vec target = myPos + myFwd * 80.0f; bool haveTarget = true;
   if (haveTarget) {
     if (!haveSmooth) { smoothTarget = target; haveSmooth = true; }
     else { Vec d = target - smoothTarget; float dl = Length(d); if (dl > 0.5f && dl < 50.0f) { smoothTarget = Vec{smoothTarget.x + d.x * 0.35f, smoothTarget.y, smoothTarget.z + d.z * 0.35f}; } else if (dl >= 50.0f) { smoothTarget = target; } }
