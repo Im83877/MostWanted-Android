@@ -8,7 +8,7 @@ bool AutoDriverPad(int port, input::Pad& pad) {
   if (Opt().cheat_auto_driver == false) return false;
   // AUTO DRIVER - AI bawaan Xbox, bukan AI palsu ngikutin lawan
   // ForceAIControl Xbox = 0x190a50, dari default.xbe Black Edition
-  auto* ctx = kernel::CurrentContext();
+  auto ctx = kernel::CurrentContext();
   kernel::CallGuest(ctx, 0x190a50, {1});
   return true;
 }
