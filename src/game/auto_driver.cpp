@@ -17,7 +17,7 @@ bool AutoDriverPad(int port, input::Pad& pad) {
   }
   // Rubberbanding + NOS ala Bang YBPUT - main persentase doang
   // WIN = 90 -> NOS kenceng, RACE = 50 (default) -> NOS seimbang
-  int rubber = Opt().cheat_auto_driver_rubber;
+  int rubber = Opt().cheat_auto_driver_win ? 90 : 50;
   pad.analog[0] = rubber * 255 / 100; // NOS
   return true;
 }
