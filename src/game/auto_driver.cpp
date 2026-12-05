@@ -1,6 +1,7 @@
 #include "common/options.h"
 #include "core/input.h"
 #include "kernel/kernel.h"
+
 namespace game {
 bool AutoDriverPad(int port, input::Pad& pad) {
   if (port != 0) return false;
@@ -14,7 +15,10 @@ bool AutoDriverPad(int port, input::Pad& pad) {
     kernel::CallGuest(ctx, 0x190a50, {1});
     sudah_dipanggil = true;
   }
-  int rubber = Opt().cheat_auto_driver_win ? 100 : 85;
+  // MOD BY IRHAM - RAZOR SETTINGS
+  // Razor, Blacklist #1, paling ganas - 100 / 100 buat semua Blacklist
+  // WIN ON = 100, CATCHUP = 100, ga ada 85 lagi
+  int rubber = 100;
   pad.analog[0] = rubber * 255 / 100;
   return false;
 }
