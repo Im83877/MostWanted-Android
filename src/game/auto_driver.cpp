@@ -15,6 +15,10 @@ bool AutoDriverPad(int port, input::Pad& pad) {
     kernel::CallGuest(ctx, 0x190a50, {1});
     sudah_dipanggil = true;
   }
+  // Rubberbanding + NOS ala Bang YBPUT - main persentase doang
+  // WIN = 90 -> NOS kenceng, RACE = 50 (default) -> NOS seimbang
+  int rubber = Opt().cheat_auto_driver_rubber;
+  pad.analog[0] = rubber * 255 / 100; // NOS
   return true;
 }
 }
