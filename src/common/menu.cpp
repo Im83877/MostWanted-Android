@@ -253,6 +253,7 @@ enum RowId { kRenderResolution, kMaxFps, kVsync, kFpsCounter, kAniso, kAudioOutp
              kReflections, kParticles, kRain, kRainDrops, kShadows, kRoadReflections,
              kCheatNos, kCheatSpeedbreaker, kCheatCash, kCheatNoPolice, kCheatUnlockAll,
              kSkipMovies, kYellowTint, kNightMode, kMotionBlur, kShaderPreload, kCheatDragShift, kCheatNoTraffic, kCheatAutoDriver,
+  kCheatAutoDriverWin,
              kTexturePacks, kTextureResolution };
 
 using rows::Kind;
@@ -317,6 +318,7 @@ constexpr Row kCheatRows[] = {
     {Kind::Value, kCheatNoTraffic, "NO TRAFFIC"},
     {Kind::Value, kCheatDragShift, "AUTO SHIFT IN DRAG"},
   {Kind::Value, kCheatAutoDriver, "AUTO DRIVER"},
+  {Kind::Value, kCheatAutoDriverWin, "AUTO DRIVER WIN (90%)"},
 };
 
 // the credits' names, an info row's id; as they are, untranslated
@@ -393,6 +395,7 @@ bool* ToggleFlag(Settings& s, int id) {
         case kCheatUnlockAll: return &o.cheat_unlock_all;
         case kCheatDragShift: return &o.cheat_drag_shift;
     case kCheatAutoDriver: return &o.cheat_auto_driver;
+    case kCheatAutoDriverWin: return &o.cheat_auto_driver_win;
         case kCheatNoTraffic: return &o.cheat_no_traffic;
         case kSkipMovies: return &o.skip_movies;
         default: return nullptr;
