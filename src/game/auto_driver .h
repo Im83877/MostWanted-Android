@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel.h"
+#include "kernel/kernel.h"
 
 namespace game {
 bool AutoDriverPad(kernel::KernelContext* ctx);
