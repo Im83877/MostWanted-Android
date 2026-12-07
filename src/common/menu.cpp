@@ -253,7 +253,6 @@ enum RowId { kRenderResolution, kMaxFps, kVsync, kFpsCounter, kAniso, kAudioOutp
              kReflections, kParticles, kRain, kRainDrops, kShadows, kRoadReflections,
              kCheatNos, kCheatSpeedbreaker, kCheatCash, kCheatNoPolice, kCheatUnlockAll,
              kSkipMovies, kYellowTint, kNightMode, kMotionBlur, kShaderPreload, kCheatDragShift, kCheatNoTraffic, kCheatAutoDriver,
-  kCheatAutoDriverWin,
              kTexturePacks, kTextureResolution };
 
 using rows::Kind;
@@ -317,7 +316,7 @@ constexpr Row kCheatRows[] = {
     {Kind::Value, kCheatUnlockAll, "UNLOCK ALL"},
     {Kind::Value, kCheatNoTraffic, "NO TRAFFIC"},
     {Kind::Value, kCheatDragShift, "AUTO SHIFT IN DRAG"},
-  {Kind::Value, kCheatAutoDriver, "AUTO DRIVER"},
+    {Kind::Value, kCheatAutoDriver, "AUTO DRIVER"},
 };
 
 // the credits' names, an info row's id; as they are, untranslated
