@@ -57,10 +57,7 @@ struct Options {
     bool cheat_unlock_all = false;    // every car, part and race unlocked
     bool cheat_no_traffic = false;    // no traffic cars, src/game/game.cpp
     bool cheat_drag_shift = false;    // the gears shift by themselves in drag races, from the next race
-    bool cheat_auto_driver = false; // auto driver - 1 cheat aja
-bool cheat_auto_driver_win = false; // OFF=50% RACE, ON=90% WIN // persentase Rubberbanding, 0-100
-// WIN = 90% buat Career sampe Razor
-// RACE = 50% default
+    bool cheat_auto_driver = false;   // auto driver - 5 cheat aja
     bool skip_movies = false;         // the movies end as they start, src/game/game.cpp
     uint32_t audio_output = 0;  // audio::kOutputAuto, kOutputStereo, kOutputSurround or kOutputMono
     std::string language = "int";  // one of kLanguages
