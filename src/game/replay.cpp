@@ -1113,6 +1113,7 @@ bool AutoDriverCompute(float &steer, float &gas, float &brake, bool &nos) {
   Vec myRight{myFwd.z, 0, -myFwd.x};
   Vec target = myPos + myFwd * 80.0f; bool haveTarget = true;
   if (haveTarget) {
+    static Vec smoothTarget{0,0,0}; static bool haveSmooth=false; static Vec prevTarget{0,0,0}; static bool havePrevTarget=false;
     if (!haveSmooth) { smoothTarget = target; haveSmooth = true; }
     else { Vec d = target - smoothTarget; float dl = Length(d); if (dl > 0.5f && dl < 50.0f) { smoothTarget = Vec{smoothTarget.x + d.x * 0.35f, smoothTarget.y, smoothTarget.z + d.z * 0.35f}; } else if (dl >= 50.0f) { smoothTarget = target; } }
     Vec vn{0,0,1}; { Vec vv = smoothTarget - prevTarget; float vl = Length(vv); if (vl > 0.5f) vn = Vec{vv.x/vl, 0, vv.z/vl}; }
