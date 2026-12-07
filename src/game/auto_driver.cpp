@@ -1,5 +1,5 @@
-#include "auto_driver.h"
-#include "cheats.h"
+#include "game/auto_driver.h"
+#include "game/cheats.h"
 #include "kernel.h"
 
 namespace game {
