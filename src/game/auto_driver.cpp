@@ -1,5 +1,6 @@
-#include "game/auto_driver.h"
-#include "game/cheats.h"
+
+#include "common/options.h"
+#include "core/input.h"
 #include "kernel/kernel.h"
 
 namespace game {
