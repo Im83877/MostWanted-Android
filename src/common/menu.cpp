@@ -395,7 +395,6 @@ bool* ToggleFlag(Settings& s, int id) {
         case kCheatUnlockAll: return &o.cheat_unlock_all;
         case kCheatDragShift: return &o.cheat_drag_shift;
     case kCheatAutoDriver: return &o.cheat_auto_driver;
-    case kCheatAutoDriverWin: return &o.cheat_auto_driver_win;
         case kCheatNoTraffic: return &o.cheat_no_traffic;
         case kSkipMovies: return &o.skip_movies;
         default: return nullptr;
