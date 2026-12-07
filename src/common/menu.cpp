@@ -318,7 +318,6 @@ constexpr Row kCheatRows[] = {
     {Kind::Value, kCheatNoTraffic, "NO TRAFFIC"},
     {Kind::Value, kCheatDragShift, "AUTO SHIFT IN DRAG"},
   {Kind::Value, kCheatAutoDriver, "AUTO DRIVER"},
-  {Kind::Value, kCheatAutoDriverWin, "AUTO DRIVER WIN (90%)"},
 };
 
 // the credits' names, an info row's id; as they are, untranslated
