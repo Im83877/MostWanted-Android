@@ -1078,68 +1078,6 @@ void ReplayConnUpdated(uint32_t conn) {
 }
 
 // the pad filter: true while the replay has the pad (or it is still held after leaving)
-// AutoDriverCompute: find my car (closest to camera) + nearest opponent ahead.
-// Returns true if a target was found. steer -1..1, gas/brake 0..255.
-static float GetSpeedLimitEA(float curvature, float top_speed) { float g=9.8f; float f0=0.8f; float f1=0.02f; float gf1=f1*g; float ac=fabsf(curvature); float num=gf1+sqrtf(gf1*gf1+ac*4.0f*g*f0); float den=num/fmaxf(num/fmaxf(0.1f,top_speed),2.0f*ac+0.001f); return den; }
-bool AutoDriverCompute(float &steer, float &gas, float &brake, bool &nos) {
-  Vec cam;
-  if (PlayerMiddle(cam) == false) return false;
-  Vec myPos{0,0,0};
-  bool haveMy = false;
-  {
-    std::lock_guard lock(g_lock);
-    float bestCam = 1e9f;
-    for (auto &kv : g_conns) {
-      uint32_t conn = kv.first;
-      Mat body = ReadMat(conn + kConnBody);
-      Vec pos{body.m[12], body.m[13], body.m[14]};
-      float d = Length(pos - cam);
-      if (d < bestCam) { bestCam = d; myPos = pos; haveMy = true; }
-    }
-  }
-  if (haveMy == false) return false;
-  static Vec prevPos{0,0,0};
-  static Vec prevFwd{0,0,1};
-  static bool havePrev = false;
-  Vec myFwd = prevFwd;
-  if (havePrev) {
-    Vec delta = myPos - prevPos;
-    float dl = Length(delta);
-    if (dl > 0.5f) { myFwd = Vec{delta.x / dl, 0, delta.z / dl}; prevFwd = myFwd; }
-  } else {
-    havePrev = true;
-  }
-  prevPos = myPos;
-  Vec myRight{myFwd.z, 0, -myFwd.x};
-  Vec target = myPos + myFwd * 80.0f; bool haveTarget = true;
-  if (haveTarget) {
-    static Vec smoothTarget{0,0,0}; static bool haveSmooth=false; static Vec prevTarget{0,0,0}; static bool havePrevTarget=false;
-    if (!haveSmooth) { smoothTarget = target; haveSmooth = true; }
-    else { Vec d = target - smoothTarget; float dl = Length(d); if (dl > 0.5f && dl < 50.0f) { smoothTarget = Vec{smoothTarget.x + d.x * 0.35f, smoothTarget.y, smoothTarget.z + d.z * 0.35f}; } else if (dl >= 50.0f) { smoothTarget = target; } }
-    Vec vn{0,0,1}; { Vec vv = smoothTarget - prevTarget; float vl = Length(vv); if (vl > 0.5f) vn = Vec{vv.x/vl, 0, vv.z/vl}; }
-    float look = 25.0f;
-    target = Vec{smoothTarget.x + vn.x * look, smoothTarget.y, smoothTarget.z + vn.z * look};
-  }
-    if (haveTarget) { prevTarget = target; havePrevTarget = true; }
-  }
-  if (haveTarget == false) { steer = 0; gas = 255; brake = 0; nos = true; return true; }
-  Vec toT = target - myPos;
-  float fwdT = Dot(toT, myFwd);
-  float rightT = Dot(toT, myRight);
-  float ang = 0.0f;
-  if (fwdT > 5.0f) ang = rightT / fwdT;
-  else if (fwdT < -5.0f) ang = 0;
-  else ang = rightT * 0.1f;
-  if (ang > 1.0f) ang = 1.0f;
-  if (ang < -1.0f) ang = -1.0f;
-  steer = ang * 0.7f;
-  float a = ang;
-  if (a < 0) a = -a;
-  { float mySpeed = Length(myPos - prevPos) * 60.0f; float curv = fabsf(a) / 10.0f; float lim = GetSpeedLimitEA(curv, 90.0f); if (mySpeed > lim + 10.0f) { gas = 160; brake = 60; nos = false; } else if (a < 0.40f) { gas = 255; brake = 0; nos = true; } else { gas = 255; brake = 0; nos = false; } }
-  // line 1168-1169 lama dimatiin - udah pake rumus EA di atas
-  // gas/rem sekarang ngitung dari GetSpeedLimitEA, bukan nebak
-  return true;
-}
 bool ReplayPad(int port, const input::Pad& pad) {
     if (port != 0) return g_active || g_drain;
     {
