@@ -7,7 +7,7 @@ namespace game {
 
 static int panggil_ke = 0;
 
-bool AutoDriverPad(kernel::KernelContext* ctx) {
+bool AutoDriverPad(kernel::KernelContext ctx) {
   if (!cheat_auto_driver) {
     if (panggil_ke > 0) {
       kernel::CallGuest(ctx, 0x190AC0, {1}); // ClearAIControl - OFF mati total
