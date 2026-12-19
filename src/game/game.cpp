@@ -342,7 +342,7 @@ void MusicFrame(X86Context& ctx) {
 
 void ApplyCheats() {
     {   // CUSTOM HEAT: tulis langsung [0x480B30]+0x1EC
-        float h = o.cheat_custom_heat;
+        float h = Opt().cheat_custom_heat;
         if (h >= 0.5f) {
             uint32_t obj = kernel::R32(0x480B30);
             if (obj && mem::IsCommitted(obj + 0x1EC)) {
