@@ -278,6 +278,17 @@ bool MoviePlaying() { return NowMs() - g_movie_tick_ms < 500; }
 // music) held at 0 and My Music at no level, given back as they were after; the engines and the rest play on. A build
 // before held both at 0 by default and they were saved so: given back once (music_restored)
 void MusicFrame(X86Context& ctx) {
+    {   // CUSTOM HEAT: panggil SetWorldHeat sendiri, script jarang manggil
+        float hh = Opt().cheat_custom_heat;
+        static int tick = 0;
+        if (hh >= 0.5f && Racing() && (++tick % 30) == 0) {
+            uint32_t bits; std::memcpy(&bits, &hh, 4);
+            uint32_t saved[] = {ctx.eax, ctx.ecx, ctx.edx, ctx.ebx, ctx.esi, ctx.edi, ctx.ebp};
+            kernel::CallGuest(ctx, 0x190CF0, {bits});
+            ctx.eax = saved[0], ctx.ecx = saved[1], ctx.edx = saved[2], ctx.ebx = saved[3],
+            ctx.esi = saved[4], ctx.edi = saved[5], ctx.ebp = saved[6];
+        }
+    }
     constexpr uint32_t kFeDatabase = 0x48EDD4, kProfile = 0x10, kEaTrax = 0x78, kMenuMusic = 0x54, kGameMusic = 0x58;
     constexpr uint32_t kInteractiveMusic = 0x74;
     constexpr uint32_t kShowSong = 0x1443C0;
