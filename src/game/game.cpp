@@ -289,6 +289,29 @@ void MusicFrame(X86Context& ctx) {
             ctx.esi = saved[4], ctx.edi = saved[5], ctx.ebp = saved[6];
         }
     }
+    {   // BOUNTY multiplier: pantau GetPlayerBounty, bonus lewat AwardPlayerBounty
+        int mult = int(Opt().cheat_reward_mult);
+        static int btick = 0;
+        static uint32_t last_bounty = 0;
+        static bool bounty_init = false;
+        if (!Racing() || mult <= 1) bounty_init = false;
+        else if ((++btick % 10) == 0) {
+            uint32_t saved[] = {ctx.eax, ctx.ecx, ctx.edx, ctx.ebx, ctx.esi, ctx.edi, ctx.ebp};
+            uint32_t total = kernel::CallGuest(ctx, 0x1909A0, {});
+            if (!bounty_init) {
+                last_bounty = total;
+                bounty_init = true;
+            } else if (total > last_bounty && total - last_bounty < 10000000) {
+                uint32_t bonus = (total - last_bounty) * uint32_t(mult - 1);
+                kernel::CallGuest(ctx, 0x1908C0, {bonus});
+                last_bounty = total + bonus;
+            } else {
+                last_bounty = total;
+            }
+            ctx.eax = saved[0], ctx.ecx = saved[1], ctx.edx = saved[2], ctx.ebx = saved[3],
+            ctx.esi = saved[4], ctx.edi = saved[5], ctx.ebp = saved[6];
+        }
+    }
     constexpr uint32_t kFeDatabase = 0x48EDD4, kProfile = 0x10, kEaTrax = 0x78, kMenuMusic = 0x54, kGameMusic = 0x58;
     constexpr uint32_t kInteractiveMusic = 0x74;
     constexpr uint32_t kShowSong = 0x1443C0;
@@ -370,25 +393,20 @@ void ApplyCheats() {
         uint32_t profile = db && mem::IsCommitted(db + 0x10) ? kernel::R32(db + 0x10) : 0;
         if (profile && mem::IsCommitted(profile + kProfileCash)) kernel::W32(profile + kProfileCash, kCheatCash);
     }
-    {   // BOUNTY+CASH multiplier: pantau kenaikan cash +0xB4 dan bounty +0xB8
-        static uint32_t last_profile = 0, last_cash = 0, last_bounty = 0;
+    {   // CASH multiplier: pantau kenaikan cash +0xB4, bounty di MusicFrame
+        static uint32_t last_profile = 0, last_cash = 0;
         int mult = int(o.cheat_reward_mult);
         uint32_t db = kernel::R32(kFeDatabase);
         uint32_t profile = db && mem::IsCommitted(db + 0x10) ? kernel::R32(db + 0x10) : 0;
         if (profile && mem::IsCommitted(profile + kProfileCash + 4)) {
             uint32_t cash = kernel::R32(profile + kProfileCash);
-            uint32_t bounty = kernel::R32(profile + kProfileCash + 4);
             if (profile == last_profile && mult > 1) {
                 if (cash > last_cash && cash - last_cash < 1000000) {
                     cash += (cash - last_cash) * uint32_t(mult - 1);
                     kernel::W32(profile + kProfileCash, cash);
                 }
-                if (bounty > last_bounty && bounty - last_bounty < 10000000) {
-                    bounty += (bounty - last_bounty) * uint32_t(mult - 1);
-                    kernel::W32(profile + kProfileCash + 4, bounty);
-                }
             }
-            last_profile = profile; last_cash = cash; last_bounty = bounty;
+            last_profile = profile; last_cash = cash;
         }
     }
     static HeldByte no_cops, unlock_all;
