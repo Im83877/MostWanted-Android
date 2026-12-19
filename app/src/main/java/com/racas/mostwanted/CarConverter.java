@@ -67,7 +67,7 @@ final class CarConverter {
     // one car, converted; its big files are on the storage once kept
     static final class Package {
         String car, title, manufacturer;
-        byte[] geometry, textures, script, logo;  // script and logo may be null
+        byte[] geometry, textures, script, logo, collision;  // script and logo may be null
         int logoWidth, logoHeight, logoFormat;
     }
 
@@ -75,7 +75,7 @@ final class CarConverter {
     static final class Kept {
         String car, title, manufacturer;
         File geometry, textures;
-        byte[] script, logo;
+        byte[] script, logo, collision;
         int logoWidth, logoHeight, logoFormat;
     }
 
@@ -2423,7 +2423,7 @@ final class CarConverter {
         int end = o + s;
         for (Kept car : cars) {
             int fillN = Math.floorMod(16 - (end + added.n + 8) % 16, 16);
-            byte[] body = cat(fill(fillN, 0x11), item);
+            byte[] own = car.collision != null && car.collision.length > 20 ? sub(car.collision, 12, car.collision.length) : item; byte[] body = cat(fill(fillN, 0x11), own);
             put32(body, fillN, attribKey(car.car));
             int grow = align(8 + body.length, 0x80);
             added.add(ints(cid, grow - 8)).add(body).zeros(grow - 8 - body.length);
@@ -2694,6 +2694,7 @@ final class CarConverter {
         }
         String script = findScript(mod, car);
         if (script != null) pack.script = mod.get(script);
+        for (String k : mod.keySet()) if (k.toLowerCase(Locale.ROOT).endsWith("_collisions")) pack.collision = mod.get(k);
         pack.title = titleCase(car);
         // the name from the strings an installer adds: english.end's first, then any other .end (a repack's own script).
         // With no CarTypeInfo, the string's make is the car's too

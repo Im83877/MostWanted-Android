@@ -31,7 +31,7 @@ import java.util.function.Consumer;
 final class ModInstaller {
     private static final String ZDIR = "NFS/ZDIR.BIN", LIST = "cars.txt", TYPES = "car_types.txt", REMOVED = "cars_removed.txt";
     private static final String GARAGE = "garage", INFO = "info.txt", GEOMETRY = "geometry.bin", TEXTURES = "textures.bin";
-    private static final String SCRIPT = "script.nfsms", LOGO = "logo.dxt";
+    private static final String SCRIPT = "script.nfsms", LOGO = "logo.dxt", COLLISION = "collision.bin";
 
     private ModInstaller() {}
 
@@ -83,9 +83,9 @@ final class ModInstaller {
                 k.logoFormat = Integer.parseInt(l.get(5));
                 k.geometry = new File(d, GEOMETRY);
                 k.textures = new File(d, TEXTURES);
-                File script = new File(d, SCRIPT), logo = new File(d, LOGO);
+                File script = new File(d, SCRIPT), logo = new File(d, LOGO), collision = new File(d, COLLISION);
                 if (script.exists()) k.script = Files.readAllBytes(script.toPath());
-                if (logo.exists()) k.logo = Files.readAllBytes(logo.toPath());
+                if (logo.exists()) k.logo = Files.readAllBytes(logo.toPath()); if (collision.exists()) k.collision = Files.readAllBytes(collision.toPath());
                 if (k.geometry.exists() && k.textures.exists()) out.add(k);
             } catch (IOException | RuntimeException e) {
                 // half written: it is not a car, and the next install of it writes it again
@@ -205,11 +205,13 @@ final class ModInstaller {
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot write to " + dir);
         new File(dir, INFO).delete();  // not a car until it is whole
         new File(dir, SCRIPT).delete();
+        new File(dir, COLLISION).delete();
         new File(dir, LOGO).delete();
         write(new File(dir, GEOMETRY), pack.geometry);
         write(new File(dir, TEXTURES), pack.textures);
         if (pack.script != null) write(new File(dir, SCRIPT), pack.script);
         if (pack.logo != null) write(new File(dir, LOGO), pack.logo);
+        if (pack.collision != null) write(new File(dir, COLLISION), pack.collision);
         write(new File(dir, INFO), (pack.car + "\n" + pack.title + "\n" + pack.manufacturer + "\n" + pack.logoWidth + "\n"
                 + pack.logoHeight + "\n" + pack.logoFormat + "\n").getBytes(StandardCharsets.UTF_8));
     }
