@@ -1303,7 +1303,7 @@ final class CarConverter {
     private static void reduceSolid(Solid s, int target, boolean best) {
         target = Math.max(target, 1);
         if (s.tris <= target) return;
-        if (best) {
+        if (best && s.tris <= target * 4) {
             collapseToward(s, target);
             if (s.tris > target + target / 4) collapseToward(s, target);  // the first pass's seams are open edges of the second
             return;
