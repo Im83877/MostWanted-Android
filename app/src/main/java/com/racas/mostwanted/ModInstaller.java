@@ -113,8 +113,47 @@ final class ModInstaller {
         }
     }
 
+
+    // Binary installer addons (nfsaddons style): the car files sit flat in
+    // Assets/ with no extension, and a *_Strings script maps them with
+    // move_file lines, e.g. Flip_Car_Geometry -> CARS\FLIPCAR\GEOMETRY.BIN.
+    // Register those destinations as virtual entries pointing at the same
+    // files, so the converter sees an ordinary CARS/<name>/GEOMETRY.BIN pack.
+    private static void binaryAssets(Map<String, File> files, Consumer<String> log) throws IOException {
+        List<Map.Entry<String, File>> snapshot = new ArrayList<>(files.entrySet());
+        for (Map.Entry<String, File> e : snapshot) {
+            if (e.getValue().length() > 512 * 1024) continue;
+            String text = new String(Files.readAllBytes(e.getValue().toPath()),
+                    StandardCharsets.ISO_8859_1);
+            if (!text.toLowerCase(Locale.ROOT).contains("move_file")) continue;
+            for (String line : text.split("\r?\n")) {
+                String[] tok = line.trim().split("\\s+");
+                for (int i = 1; i < tok.length; i++) {
+                    String dest = tok[i].replace('\\', '/').replace("\"", "");
+                    String dl = dest.toLowerCase(Locale.ROOT);
+                    if (!dl.endsWith("/geometry.bin") && !dl.endsWith("/textures.bin")) continue;
+                    int c = dl.indexOf("cars/");
+                    if (c < 0) continue;
+                    dest = dest.substring(c);
+                    if (dest.split("/").length != 3) continue;
+                    String src = tok[i - 1].replace('\\', '/').replace("\"", "");
+                    String sl = src.toLowerCase(Locale.ROOT);
+                    for (Map.Entry<String, File> s : snapshot) {
+                        String k = s.getKey().toLowerCase(Locale.ROOT);
+                        if (k.equals(sl) || k.endsWith("/" + sl)) {
+                            if (files.putIfAbsent(dest, s.getValue()) == null)
+                                log.accept("Binary addon: " + dest + " <- " + s.getKey());
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private static Installed install(Context context, File game, File archive, File spool, String pageTitle, Consumer<String> log) throws Exception {
         Map<String, File> files = ModArchive.read(archive, spool, log);
+        binaryAssets(files, log);
         List<String> paths = CarConverter.carPaths(files.keySet());
         Installed result = new Installed();
         // texture packs (TexturePacks), each a folder of its own; the cars' files are not touched by them
