@@ -255,7 +255,7 @@ enum RowId { kRenderResolution, kMaxFps, kVsync, kFpsCounter, kAniso, kAudioOutp
              kAntiAliasing, kFpsPosition, kFpsTemps, kStickMode, kBloom, kFog, kDonate, kGithub, kYoutube, kFpsUsage,
              kReflections, kParticles, kRain, kRainDrops, kShadows, kRoadReflections,
              kCheatNos, kCheatSpeedbreaker, kCheatCash, kCheatNoPolice, kCheatUnlockAll,
-             kSkipMovies, kYellowTint, kNightMode, kMotionBlur, kShaderPreload, kCheatDragShift, kCheatNoTraffic, kCheatAutoDriver,
+             kSkipMovies, kYellowTint, kNightMode, kMotionBlur, kShaderPreload, kCheatDragShift, kCheatNoTraffic, kCheatAutoDriver, kCheatNoSpike, kCheatCustomHeat, kCheatRewardMult,
              kTexturePacks, kTextureResolution, kIrhamDonate, kIrhamGithub, kIrhamFacebook };
 
 using rows::Kind;
@@ -320,6 +320,9 @@ constexpr Row kCheatRows[] = {
     {Kind::Value, kCheatNoTraffic, "NO TRAFFIC"},
     {Kind::Value, kCheatDragShift, "AUTO SHIFT IN DRAG"},
     {Kind::Value, kCheatAutoDriver, "AUTO DRIVER"},
+    {Kind::Value, kCheatNoSpike, "NO SPIKE"},
+    {Kind::Value, kCheatCustomHeat, "CUSTOM HEAT"},
+    {Kind::Value, kCheatRewardMult, "BOUNTY+CASH X"},
 };
 
 // the credits' names, an info row's id; as they are, untranslated
@@ -401,6 +404,7 @@ bool* ToggleFlag(Settings& s, int id) {
         case kCheatUnlockAll: return &o.cheat_unlock_all;
         case kCheatDragShift: return &o.cheat_drag_shift;
     case kCheatAutoDriver: return &o.cheat_auto_driver;
+    case kCheatNoSpike: return &o.cheat_no_spike;
         case kCheatNoTraffic: return &o.cheat_no_traffic;
         case kSkipMovies: return &o.skip_movies;
         default: return nullptr;
@@ -411,6 +415,21 @@ bool* ToggleFlag(Settings& s, int id) {
 bool StepDisplayRow(int id, int step, Settings& s, char (&text)[64]) {
     game::Options& o = game::Opt();
     switch (id) {
+        case kCheatRewardMult: {
+            static const int kMults[] = {1, 2, 5, 10};
+            int idx = 0;
+            for (int i = 0; i < 4; i++) if (int(o.cheat_reward_mult) == kMults[i]) idx = i;
+            if (step) { idx = StepRange(idx, 0, 3, 1, step); o.cheat_reward_mult = float(kMults[idx]); }
+            if (idx == 0) std::snprintf(text, sizeof(text), "OFF");
+            else std::snprintf(text, sizeof(text), "x%d", kMults[idx]);
+            return true;
+        }
+        case kCheatCustomHeat: {
+            if (step) o.cheat_custom_heat = float(StepRange(int(o.cheat_custom_heat), 0, 5, 1, step));
+            if (o.cheat_custom_heat < 0.5f) std::snprintf(text, sizeof(text), "OFF");
+            else std::snprintf(text, sizeof(text), "%d", int(o.cheat_custom_heat));
+            return true;
+        }
         case kRenderResolution: {
             // 20% to 200% in steps of 5
             if (step) s.render_percent = uint32_t(StepRange(int(s.render_percent), 20, 200, 5, step));

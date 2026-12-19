@@ -58,6 +58,9 @@ struct Options {
     bool cheat_no_traffic = false;    // no traffic cars, src/game/game.cpp
     bool cheat_drag_shift = false;    // the gears shift by themselves in drag races, from the next race
     bool cheat_auto_driver = false;   // auto driver - 5 cheat aja
+    bool cheat_no_spike = false;  // no spike
+    float cheat_custom_heat = 0.0f;
+    float cheat_reward_mult = 1.0f;
     bool skip_movies = false;         // the movies end as they start, src/game/game.cpp
     uint32_t audio_output = 0;  // audio::kOutputAuto, kOutputStereo, kOutputSurround or kOutputMono
     std::string language = "int";  // one of kLanguages

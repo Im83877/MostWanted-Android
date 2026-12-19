@@ -349,6 +349,27 @@ void ApplyCheats() {
         uint32_t profile = db && mem::IsCommitted(db + 0x10) ? kernel::R32(db + 0x10) : 0;
         if (profile && mem::IsCommitted(profile + kProfileCash)) kernel::W32(profile + kProfileCash, kCheatCash);
     }
+    {   // BOUNTY+CASH multiplier: pantau kenaikan cash +0xB4 dan bounty +0xB8
+        static uint32_t last_profile = 0, last_cash = 0, last_bounty = 0;
+        int mult = int(o.cheat_reward_mult);
+        uint32_t db = kernel::R32(kFeDatabase);
+        uint32_t profile = db && mem::IsCommitted(db + 0x10) ? kernel::R32(db + 0x10) : 0;
+        if (profile && mem::IsCommitted(profile + kProfileCash + 4)) {
+            uint32_t cash = kernel::R32(profile + kProfileCash);
+            uint32_t bounty = kernel::R32(profile + kProfileCash + 4);
+            if (profile == last_profile && mult > 1) {
+                if (cash > last_cash && cash - last_cash < 1000000) {
+                    cash += (cash - last_cash) * uint32_t(mult - 1);
+                    kernel::W32(profile + kProfileCash, cash);
+                }
+                if (bounty > last_bounty && bounty - last_bounty < 10000000) {
+                    bounty += (bounty - last_bounty) * uint32_t(mult - 1);
+                    kernel::W32(profile + kProfileCash + 4, bounty);
+                }
+            }
+            last_profile = profile; last_cash = cash; last_bounty = bounty;
+        }
+    }
     static HeldByte no_cops, unlock_all;
     uint32_t mgr = kernel::R32(kCopManager);
     no_cops.Apply(o.cheat_no_police, mgr && mem::IsCommitted(mgr + kNoNewCops) ? mgr + kNoNewCops : 0);

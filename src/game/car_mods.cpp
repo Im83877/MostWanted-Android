@@ -279,6 +279,27 @@ uint32_t ListedHandle(uint32_t table, uint32_t handle) {
 // A car's ride built from its record (thiscall on the profile's car list: handle, ?, the ride; 0x140BE0). A handle the
 // list has not, a removed add-on's that a race mode's settings kept (0x2ADA23, the settings' +0x10), found no record and
 // read through 0 (0x13417B); it is given one the list has
+// PunctureTire (thiscall, 1 argumen, ret 4). NO SPIKE: lewati fungsi aslinya.
+X86_EXTERN_FUNC(__imp__sub_001EDEE0);
+X86_FUNC(sub_001EDEE0) {
+    if (game::Opt().cheat_no_spike) { ctx.esp += 8; return; }
+    __imp__sub_001EDEE0(ctx, base);
+}
+
+// CUSTOM HEAT: paksa level heat 1-5, 0 = OFF.
+static void ForceHeatArg(X86Context& ctx) {
+    float h = game::Opt().cheat_custom_heat;
+    if (h < 0.5f) return;
+    uint32_t bits; std::memcpy(&bits, &h, 4);
+    kernel::W32(ctx.esp + 4, bits);
+}
+X86_EXTERN_FUNC(__imp__sub_00190CF0);
+X86_FUNC(sub_00190CF0) { ForceHeatArg(ctx); __imp__sub_00190CF0(ctx, base); }
+X86_EXTERN_FUNC(__imp__sub_002050B0);
+X86_FUNC(sub_002050B0) { ForceHeatArg(ctx); __imp__sub_002050B0(ctx, base); }
+X86_EXTERN_FUNC(__imp__sub_000310F0);
+X86_FUNC(sub_000310F0) { ForceHeatArg(ctx); __imp__sub_000310F0(ctx, base); }
+
 X86_EXTERN_FUNC(__imp__sub_00140BE0);
 X86_FUNC(sub_00140BE0) {
     kernel::W32(ctx.esp + 4, game::ListedHandle(ctx.ecx, kernel::R32(ctx.esp + 4)));
