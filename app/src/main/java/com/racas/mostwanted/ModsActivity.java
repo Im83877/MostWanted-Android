@@ -309,7 +309,12 @@ public class ModsActivity extends Activity {
         links.addView(link(R.string.donate, R.string.donate_url, true));
         links.addView(link(R.string.github, R.string.github_url, false));
         links.addView(link(R.string.youtube, R.string.youtube_url, false));
-        box.addView(links);
+        box.addView(links, spaced(dp(8)));
+        LinearLayout links2 = new LinearLayout(this);
+        links2.addView(link(R.string.donate_irham, R.string.irham_donate_url, true));
+        links2.addView(link(R.string.github_irham, R.string.irham_github_url, false));
+        links2.addView(link(R.string.facebook, R.string.irham_facebook_url, false));
+        box.addView(links2);
         return box;
     }
 
