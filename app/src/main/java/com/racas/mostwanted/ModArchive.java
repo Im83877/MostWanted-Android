@@ -120,7 +120,7 @@ final class ModArchive {
     // a car's files, and a texture pack's (TexturePacks): its json, and its images shrunk as they come, an archive of
     // them often more than the cache would hold as they are
     private static boolean wanted(String name) {
-        return CarConverter.wanted(name) || TexturePacks.wanted(name);
+        String n=name.toLowerCase(java.util.Locale.ROOT); if(n.contains("assets/")||n.contains("assets"+(char)92)||n.contains("install_")) return true; return CarConverter.wanted(name) || TexturePacks.wanted(name);
     }
 
     private static void save(Map<String, File> out, File spool, String name, byte[] data, long[] total) throws IOException {
