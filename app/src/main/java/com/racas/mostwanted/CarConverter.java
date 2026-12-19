@@ -637,7 +637,7 @@ final class CarConverter {
     // a block of a pack: EA's compressed forms have a 16 byte header, the size within at +8. RAWW only stores; a block with
     // no header is stored as it is
     private static byte[] unpack(byte[] block, int usize) throws Failure {
-        if (isJdlz(block, 0)) return jdlzDecode(block);
+        if (isJdlz(block, 0)) return i32(block, 8) == usize ? jdlzDecode(block) : new byte[usize];
         String magic = block.length >= 4 ? latin(block, 0, 4) : "";
         if (magic.equals("RAWW")) {
             if (block.length < 16) throw new Failure(Failure.Reason.UNSUPPORTED, "a RAWW block too short");
