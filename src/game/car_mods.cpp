@@ -299,6 +299,8 @@ X86_EXTERN_FUNC(__imp__sub_002050B0);
 X86_FUNC(sub_002050B0) { ForceHeatArg(ctx); __imp__sub_002050B0(ctx, base); }
 X86_EXTERN_FUNC(__imp__sub_000310F0);
 X86_FUNC(sub_000310F0) { ForceHeatArg(ctx); __imp__sub_000310F0(ctx, base); }
+X86_EXTERN_FUNC(__imp__sub_001443F0);
+X86_FUNC(sub_001443F0) { ForceHeatArg(ctx); __imp__sub_001443F0(ctx, base); }
 
 X86_EXTERN_FUNC(__imp__sub_00140BE0);
 X86_FUNC(sub_00140BE0) {
