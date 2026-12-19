@@ -255,7 +255,7 @@ enum RowId { kRenderResolution, kMaxFps, kVsync, kFpsCounter, kAniso, kAudioOutp
              kAntiAliasing, kFpsPosition, kFpsTemps, kStickMode, kBloom, kFog, kDonate, kGithub, kYoutube, kFpsUsage,
              kReflections, kParticles, kRain, kRainDrops, kShadows, kRoadReflections,
              kCheatNos, kCheatSpeedbreaker, kCheatCash, kCheatNoPolice, kCheatUnlockAll,
-             kSkipMovies, kYellowTint, kNightMode, kMotionBlur, kShaderPreload, kCheatDragShift, kCheatNoTraffic, kCheatAutoDriver, kCheatNoSpike, kCheatCustomHeat, kCheatRewardMult,
+             kSkipMovies, kYellowTint, kNightMode, kMotionBlur, kShaderPreload, kCheatDragShift, kCheatNoTraffic, kCheatAutoDriver, kCheatNoSpike, kCheatCustomHeat, kCheatRewardMult, kCheatFullJunkman,
              kTexturePacks, kTextureResolution, kIrhamDonate, kIrhamGithub, kIrhamFacebook };
 
 using rows::Kind;
@@ -323,6 +323,7 @@ constexpr Row kCheatRows[] = {
     {Kind::Value, kCheatNoSpike, "NO SPIKE"},
     {Kind::Value, kCheatCustomHeat, "CUSTOM HEAT"},
     {Kind::Value, kCheatRewardMult, "BOUNTY+CASH X"},
+    {Kind::Value, kCheatFullJunkman, "FULL JUNKMAN"},
 };
 
 // the credits' names, an info row's id; as they are, untranslated
@@ -405,6 +406,7 @@ bool* ToggleFlag(Settings& s, int id) {
         case kCheatDragShift: return &o.cheat_drag_shift;
     case kCheatAutoDriver: return &o.cheat_auto_driver;
     case kCheatNoSpike: return &o.cheat_no_spike;
+    case kCheatFullJunkman: return &o.cheat_full_junkman;
         case kCheatNoTraffic: return &o.cheat_no_traffic;
         case kSkipMovies: return &o.skip_movies;
         default: return nullptr;

@@ -61,6 +61,7 @@ struct Options {
     bool cheat_no_spike = false;  // no spike
     float cheat_custom_heat = 0.0f;
     float cheat_reward_mult = 1.0f;
+    bool cheat_full_junkman = false;  // full junkman + marker 6
     bool skip_movies = false;         // the movies end as they start, src/game/game.cpp
     uint32_t audio_output = 0;  // audio::kOutputAuto, kOutputStereo, kOutputSurround or kOutputMono
     std::string language = "int";  // one of kLanguages

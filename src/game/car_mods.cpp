@@ -403,3 +403,17 @@ X86_FUNC(sub_00054340) {
     }
     __imp__sub_00054340(ctx, base);
 }
+
+// FULL JUNKMAN (satu toggle): marker 6 pilihan + marker tidak dihapus.
+// Batas pilih: hasil hitung pilihan dikurangi 4, batas 2 di kode asli jadi 6.
+void JunkmanMarkerLimit(X86Context& ctx, uint8_t*) {
+    if (game::Opt().cheat_full_junkman) ctx.eax -= 4;
+}
+// Teks sisa pilihan: 2 - terpilih jadi 6 - terpilih.
+void JunkmanMarkerText(X86Context& ctx, uint8_t*) {
+    if (game::Opt().cheat_full_junkman) ctx.edi -= 4;
+}
+// RemoveMarker dilewati, marker tidak jadi dihapus.
+bool JunkmanKeepMarker(X86Context&, uint8_t*) {
+    return game::Opt().cheat_full_junkman;
+}
