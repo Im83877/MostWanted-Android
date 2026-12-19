@@ -166,13 +166,13 @@ final class ModInstaller {
         }
         if (paths.isEmpty()) throw new CarConverter.Failure(CarConverter.Failure.Reason.NO_CAR, "no <name>/GEOMETRY.BIN with a TEXTURES.BIN beside it");
         int packs = result.done.size();
-        CarConverter.Failure first = null;
+        CarConverter.Failure first = null; final String[] lastLog={""}; java.util.function.Consumer<String> tap=x->{lastLog[0]=x; log.accept(x);};
         try (CarConverter.Disc disc = new CarConverter.Disc(game)) {
             for (String path : paths) {
                 String car = CarConverter.carName(path);
                 log.accept("car " + (paths.indexOf(path) + 1) + "/" + paths.size() + ": " + car);
                 try {
-                    CarConverter.Package pack = CarConverter.convert(disc, CarConverter.carFiles(files, path), path, CarConverter.MAX_TEXTURES_KB, log);
+                    CarConverter.Package pack = CarConverter.convert(disc, CarConverter.carFiles(files, path), path, CarConverter.MAX_TEXTURES_KB, tap);
                     // one car with no strings of its own: the site's name for it (a pack's page names the pack)
                     if (paths.size() == 1 && pack.title.equals(CarConverter.titleCase(pack.car)) && pageTitle != null && !pageTitle.isEmpty())
                         pack.title = pageTitle;
@@ -185,7 +185,7 @@ final class ModInstaller {
                 } catch (OutOfMemoryError e) {
                     log.accept(car + ": out of memory");
                     result.failed.add(car);
-                    if (first == null) first = new CarConverter.Failure(CarConverter.Failure.Reason.UNSUPPORTED, car + ": out of memory");
+                    if (first == null) first = new CarConverter.Failure(CarConverter.Failure.Reason.UNSUPPORTED, car + ": out of memory after: " + lastLog[0]);
                 }
             }
         }
