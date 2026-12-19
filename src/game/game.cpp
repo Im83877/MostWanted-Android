@@ -341,6 +341,16 @@ void MusicFrame(X86Context& ctx) {
 }
 
 void ApplyCheats() {
+    {   // CUSTOM HEAT: tulis langsung [0x480B30]+0x1EC
+        float h = o.cheat_custom_heat;
+        if (h >= 0.5f) {
+            uint32_t obj = kernel::R32(0x480B30);
+            if (obj && mem::IsCommitted(obj + 0x1EC)) {
+                uint32_t bits; std::memcpy(&bits, &h, 4);
+                kernel::W32(obj + 0x1EC, bits);
+            }
+        }
+    }
     const Options& o = Opt();
     kernel::G<uint8_t>(kInfiniteNos) = o.cheat_nos ? 1 : 0;
     kernel::G<uint8_t>(kInfiniteSpeedbreaker) = o.cheat_speedbreaker ? 1 : 0;
