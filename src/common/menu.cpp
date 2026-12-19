@@ -114,6 +114,9 @@ const char* const kLanguageNames[] = {"ENGLISH", "FRENCH", "GERMAN", "ITALIAN", 
 constexpr const char* kDonateUrl = "https://sociabuzz.com/racas/tribe";
 constexpr const char* kGithubUrl = "https://github.com/RanggaCasper";
 constexpr const char* kYoutubeUrl = "https://youtube.com/c/@RanggaCasper";
+constexpr const char* kIrhamDonateUrl = "https://sociabuzz.com/modbyirham/tribe";
+constexpr const char* kIrhamGithubUrl = "https://github.com/Im83877";
+constexpr const char* kIrhamFacebookUrl = "https://www.facebook.com/share/1GNsKg2tok/";
 constexpr uint32_t kFpsCaps[] = {30, 60, 75, 90, 120, 144, 165, 240, 360, kFpsCapRefresh, 0};
 
 int StepIndex(int index, int step, int count) {
@@ -253,7 +256,7 @@ enum RowId { kRenderResolution, kMaxFps, kVsync, kFpsCounter, kAniso, kAudioOutp
              kReflections, kParticles, kRain, kRainDrops, kShadows, kRoadReflections,
              kCheatNos, kCheatSpeedbreaker, kCheatCash, kCheatNoPolice, kCheatUnlockAll,
              kSkipMovies, kYellowTint, kNightMode, kMotionBlur, kShaderPreload, kCheatDragShift, kCheatNoTraffic, kCheatAutoDriver,
-             kTexturePacks, kTextureResolution };
+             kTexturePacks, kTextureResolution, kIrhamDonate, kIrhamGithub, kIrhamFacebook };
 
 using rows::Kind;
 using rows::Row;
@@ -323,11 +326,12 @@ constexpr Row kCheatRows[] = {
 const char* const kCreditNames[] = {"Rangga Casper", "Zukiru", "bagasromadon", "TGP482",
                                     "SDL, glslang, toml++, Dear ImGui", "xemu, Cxbx-Reloaded",
                                     // the contributors, by what they brought (git shortlog)
-                                    "datfooldive", "bramaudi", "zetaxlinux"};
+                                    "datfooldive", "bramaudi", "zetaxlinux", "Bang Irham"};
 
 // a page of its own: who made the port, and the links to support it
 constexpr Row kCreditRows[] = {
     {Kind::Heading, -1, "CREDITS"},
+    {Kind::Info, 9, "MODIFIKASI MOD"},
     {Kind::Info, 0, "ANDROID PORT"},
     {Kind::Info, 1, "HDR"},
     {Kind::Info, 2, "BUTTON DESIGN"},
@@ -342,6 +346,10 @@ constexpr Row kCreditRows[] = {
     {Kind::Link, kDonate, "DONATE"},
     {Kind::Link, kGithub, "GITHUB"},
     {Kind::Link, kYoutube, "YOUTUBE"},
+    {Kind::Heading, -1, "SUPPORT MOD"},
+    {Kind::Link, kIrhamDonate, "DONATE IRHAM"},
+    {Kind::Link, kIrhamGithub, "GITHUB IRHAM"},
+    {Kind::Link, kIrhamFacebook, "FACEBOOK IRHAM"},
 };
 
 const std::vector<Row>& InputRows() {
@@ -689,6 +697,9 @@ const char* LinkUrl(int id) {
         case kDonate: return kDonateUrl;
         case kGithub: return kGithubUrl;
         case kYoutube: return kYoutubeUrl;
+        case kIrhamDonate: return kIrhamDonateUrl;
+        case kIrhamGithub: return kIrhamGithubUrl;
+        case kIrhamFacebook: return kIrhamFacebookUrl;
         default: return nullptr;
     }
 }

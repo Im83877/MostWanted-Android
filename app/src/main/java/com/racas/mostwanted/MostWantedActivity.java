@@ -66,12 +66,6 @@ public class MostWantedActivity extends SDLActivity {
             if (v != null) v.setOnCapturedPointerListener(MostWantedActivity::onCapturedPointer);
         File own = getExternalFilesDir(null);
         if (own != null) new File(own, "assets").mkdirs();
-        // every launch: a newer release is shown once nothing else is asked
-        UpdateChecker.check(this, false, (r, failed) -> {
-            if (r == null) return;
-            update = r;
-            tellOfUpdate();
-        });
     }
 
     // A controller some phones' game services pass on as a virtual device (MIUI's took a DualShock 4 on a Redmi Note
