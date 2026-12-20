@@ -86,7 +86,7 @@ final class CarConverter {
 
     private static final Pattern WANTED = Pattern.compile(
             "(.*/)?([^/]+/(geometry|textures)\\.bin|cartypeinfo[^/]*\\.bin|[^/]*\\.nfsms|[^/]*\\.end"
-            + "|secondary_logo_[^/]*\\.dds)");
+            + "|[^/]*secondary_logo[^/]*)");
 
     // an archive's files worth keeping for convert, its paths with / in them
     static boolean wanted(String path) {
@@ -2800,6 +2800,7 @@ final class CarConverter {
         }
         // the car select's name is a texture in the front end's pack, SECONDARY_LOGO_%s; an add-on brings its own
         String logo = findFile(mod, Pattern.quote("SECONDARY_LOGO_" + car + ".dds"));
+        if (logo == null) logo = findFile(mod, "[^/]*secondary_logo[^/]*");
         if (logo != null) {
             byte[] dds = mod.get(logo);
             if (dds.length >= 128) {
