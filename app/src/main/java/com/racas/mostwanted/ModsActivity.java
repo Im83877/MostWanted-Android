@@ -751,6 +751,7 @@ public class ModsActivity extends Activity {
             try {
                 result = ModInstaller.install(this, file, null, line -> {
                     Log.i(TAG, line);
+                    try { File ld = new File(new File(Environment.getExternalStorageDirectory(), MostWantedActivity.SHARED), "logs"); ld.mkdirs(); java.io.FileWriter fw = new java.io.FileWriter(new File(ld, "install.log"), true); fw.write(line + "\n"); fw.close(); } catch (Exception ignored) {}
                     // a pack takes minutes: which car it has got to
                     if (line.startsWith("car ") || line.startsWith("pack "))
                         runOnUiThread(() -> progressText.setText(line.substring(line.indexOf(' ') + 1)));
