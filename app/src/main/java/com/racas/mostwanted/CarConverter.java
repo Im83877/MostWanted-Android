@@ -2259,10 +2259,10 @@ final class CarConverter {
         String setMake(String node, String manufacturer) {
             int at = allFix(colls.get(pair(attribKey("frontend"), attribKey(node))) + 0x1C)[3] + MAKE_OFFSET;
             int make = makeIndex(manufacturer);
-            if (make <= 0) make = bin.a[at] & 255;
-            if (make <= 0 || make >= MAKES.length) make = makeIndex("LAMBORGHINI");
+            if (make < 0 || make >= MAKES.length) make = 0;
             bin.a[at] = (byte) make;
-            return MAKES[make];
+            return make > 0 ? MAKES[make]
+                : manufacturer.toUpperCase().replace(' ', '_');
         }
 
         // the wheels' places in a car's own copy of the Gallardo's; z stays, and each y keeps its side
