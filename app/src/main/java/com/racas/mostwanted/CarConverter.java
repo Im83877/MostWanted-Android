@@ -2423,7 +2423,7 @@ final class CarConverter {
         int end = o + s;
         for (Kept car : cars) {
             int fillN = Math.floorMod(16 - (end + added.n + 8) % 16, 16);
-            byte[] own = item; if (car.collision != null && car.collision.length > 52) { own = cat(sub(item, 0, 24), sub(car.collision, 52, car.collision.length)); put32(own, 12, i32(car.collision, 44)); } byte[] body = cat(fill(fillN, 0x11), own);
+            byte[] own = item; if (car.collision != null && car.collision.length > 52) { own = cat(sub(item, 0, 20), sub(car.collision, 52, car.collision.length)); put32(own, 4, i32(car.collision, 44)); } byte[] body = cat(fill(fillN, 0x11), own);
             put32(body, fillN, attribKey(car.car));
             int grow = align(8 + body.length, 0x80);
             added.add(ints(cid, grow - 8)).add(body).zeros(grow - 8 - body.length);
