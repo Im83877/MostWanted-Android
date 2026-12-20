@@ -2077,6 +2077,7 @@ final class CarConverter {
                 }
             }
             if (at == null) return false;
+            if (cls.equals("engine") || cls.equals("transmission") || cls.equals("chassis") || cls.equals("tires") || cls.equals("brakes") || cls.equals("induction")) { int best = -1; for (Map.Entry<Long, Integer> e : colls.entrySet()) { if ((int) (e.getKey() >> 32) != c) continue; int ne = i32(read(e.getValue() + 20, 4), 0); if (ne > best) { best = ne; at = e.getValue(); } } }
             cloneAt(cls, at, name, parent);
             return true;
         }
