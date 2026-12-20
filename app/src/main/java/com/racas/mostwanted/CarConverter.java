@@ -631,6 +631,7 @@ final class CarConverter {
         String name;
         int hash, flags, verts, ngroups, tris;
         byte[] head, tex, sha, groups, ib;
+        List<byte[]> mark = new ArrayList<>();
         List<byte[]> vb = new ArrayList<>();
     }
 
@@ -693,12 +694,14 @@ final class CarConverter {
 
     private static Solid convertSolid(byte[] d, String car) {
         byte[] info = null, groups = null, idx = null, verts = null, tex = new byte[0], sha = new byte[0];
+        List<byte[]> mark = new ArrayList<>();
         for (int[] c : walkAll(d, 0, d.length)) {
             int sz = c[1], o = c[2];
             switch (c[0]) {
                 case 0x134011: info = sub(d, o, o + sz); break;
                 case 0x134012: tex = sub(d, o, o + sz); break;
                 case 0x134013: sha = sub(d, o, o + sz); break;
+                        case 0x13401A: mark.add(sub(d, o, o + sz)); break;
                 case 0x134b02: groups = sub(d, modPayload(d, o, sz, 16, 104), o + sz); break;
                 case 0x134b03: idx = sub(d, modPayload(d, o, sz, 16, 2), o + sz); break;
                 case 0x134b01: verts = sub(d, modPayload(d, o, sz, 0x80, 36), o + sz); break;
@@ -717,6 +720,7 @@ final class CarConverter {
         if (lod < 0 || name.length() < 2 || name.charAt(name.length() - 2) != '_') return null;
         Solid s = new Solid();
         s.name = name.substring(0, name.length() - 1) + "BCDE".charAt(lod);
+        s.mark = mark;
         s.hash = bhash(s.name);
         int nIdx = idx.length / 2;
         Buf gr = new Buf(), ib = new Buf();
@@ -1148,6 +1152,7 @@ final class CarConverter {
                 switch (c[0]) {
                     case 0x134012: s.tex = sub(g, o, end); break;
                     case 0x134013: s.sha = sub(g, o, end); break;
+                    case 0x13401A: s.mark.add(sub(g, o, end)); break;
                     case 0x134B00:
                         s.flags = u16(g, p + 4);
                         s.verts = u16(g, p + 6);
@@ -1567,6 +1572,7 @@ final class CarConverter {
     // at: the file offset of its header; vertices on 0x80, groups and indices on 16, as on the disc
     private static byte[] buildSolid(Solid s, int at) {
         byte[] head = cat(chunk(0x134011, s.head), chunk(0x134012, s.tex), chunk(0x134013, s.sha));
+        for (byte[] m : s.mark) head = cat(head, chunk(0x13401A, m));
         int p = at + 8 + head.length + 8;  // 80134010 header, then 80134100 header
         Buf mesh = new Buf();
         byte[] hdr = new byte[12 + 40];
