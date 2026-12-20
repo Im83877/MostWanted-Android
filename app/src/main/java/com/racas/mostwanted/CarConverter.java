@@ -928,7 +928,7 @@ final class CarConverter {
         for (Solid s : solids) {
             if (!s.name.endsWith("_B")) continue;
             if (!s.name.contains("TIRE") && !s.name.contains("WHEEL")) continue;
-            for (char lod : "CDE".toCharArray()) {
+            for (char lod : "ACDE".toCharArray()) {
                 String name = s.name.substring(0, s.name.length() - 1) + lod;
                 if (have.contains(name)) continue;
                 Solid c = new Solid();
@@ -2101,7 +2101,7 @@ final class CarConverter {
                 }
             }
             if (at == null) return false;
-            if (cls.equals("engine") || cls.equals("transmission") || cls.equals("chassis") || cls.equals("tires") || cls.equals("brakes") || cls.equals("induction")) { int best = -1; for (Map.Entry<Long, Integer> e : colls.entrySet()) { if ((int) (e.getKey() >> 32) != c) continue; int ne = i32(read(e.getValue() + 20, 4), 0); if (ne > best) { best = ne; at = e.getValue(); } } }
+            if (cls.equals("engine") || cls.equals("transmission") || cls.equals("chassis") || cls.equals("tires") || cls.equals("brakes") || cls.equals("induction") || cls.equals("rigidbodyspecs")) { int best = -1; for (Map.Entry<Long, Integer> e : colls.entrySet()) { if ((int) (e.getKey() >> 32) != c) continue; int ne = i32(read(e.getValue() + 20, 4), 0); if (ne > best) { best = ne; at = e.getValue(); } } }
             cloneAt(cls, at, name, parent);
             return true;
         }
