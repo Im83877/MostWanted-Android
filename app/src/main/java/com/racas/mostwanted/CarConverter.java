@@ -1572,7 +1572,7 @@ final class CarConverter {
     // at: the file offset of its header; vertices on 0x80, groups and indices on 16, as on the disc
     private static byte[] buildSolid(Solid s, int at) {
         byte[] head = cat(chunk(0x134011, s.head), chunk(0x134012, s.tex), chunk(0x134013, s.sha));
-        for (byte[] m : s.mark) head = cat(head, chunk(0x13401A, m));
+        if (s.name.endsWith("_A")) for (byte[] m : s.mark) head = cat(head, chunk(0x13401A, m));
         int p = at + 8 + head.length + 8;  // 80134010 header, then 80134100 header
         Buf mesh = new Buf();
         byte[] hdr = new byte[12 + 40];
@@ -2768,6 +2768,7 @@ final class CarConverter {
         reduceLods(solids, log);
         mergeAttachments(solids, log);
         fillWheelLods(solids, log);
+            reduceLods(solids, log);
         pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
 
         List<Texture> tex = readModTextures(mt);
