@@ -2069,6 +2069,7 @@ final class CarConverter {
             int c = attribKey(cls);
             if (has(cls, name)) return true;
             if (!classes.containsKey(c)) return false;
+            if ((cls.equals("pvehicle") || cls.equals("ecar")) && has(cls, "gallardo")) { cloneNode(cls, "gallardo", name, parent); return true; }
             Integer at = colls.get(pair(c, attribKey(parent)));
             if (at == null) {
                 for (Map.Entry<Long, Integer> e : colls.entrySet()) {
@@ -2350,7 +2351,7 @@ final class CarConverter {
             if (t.isEmpty()) continue;
             String[] w = t.split("\\s+");
             String op = w[0], cls = w.length > 1 ? w[1] : "";
-            if (cls.equals("emitterdata") || cls.equals("emittergroup")) continue;
+            if (cls.equals("emitterdata") || cls.equals("emittergroup") || cls.equals("shiftpattern") || cls.equals("engineaudio")) continue;
             Vault v = cls.equals("frontend") ? fe : main;
             if (op.equals("add_node") && w.length >= 4) {
                 if (v.addNode(cls, w[2], w[3])) done++;
@@ -2669,11 +2670,26 @@ final class CarConverter {
         }
         scripts.sort(null);
         String named = car.toLowerCase(Locale.ROOT);
+        String chosen = null;
         for (String k : scripts)
-            if (k.substring(k.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT).contains(named)) return k;
-        for (String k : scripts)
-            if (k.substring(k.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT).contains("install")) return k;
-        return scripts.size() == 1 ? scripts.get(0) : null;
+            if (k.substring(k.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT).contains(named)) { chosen = k; break; }
+        if (chosen == null)
+            for (String k : scripts)
+                if (k.substring(k.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT).contains("install")) { chosen = k; break; }
+        if (chosen == null && scripts.size() == 1) chosen = scripts.get(0);
+        if (chosen == null) return null;
+        // installer wrapper: "script Assets\Install_Attributes" points at the real script
+        byte[] body = mod.get(chosen);
+        Matcher ref = Pattern.compile("(?im)^\\s*script\\s+(\\S+)\\s*$")
+                .matcher(latin(body, 0, body.length));
+        while (ref.find()) {
+            String want = ref.group(1).replace('\\', '/');
+            if (want.toLowerCase(Locale.ROOT).contains("uninstall")) continue;
+            for (String k : mod.keySet())
+                if (k.equalsIgnoreCase(want) || k.toLowerCase(Locale.ROOT)
+                        .endsWith("/" + want.toLowerCase(Locale.ROOT))) return k;
+        }
+        return chosen;
     }
 
     // mod: one car's files by their paths in the archive, with / in them (carFiles)
