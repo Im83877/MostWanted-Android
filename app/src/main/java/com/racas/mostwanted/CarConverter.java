@@ -2112,7 +2112,6 @@ final class CarConverter {
 
         private void cloneAt(String cls, int at, String dst, String parent) {
             int c = attribKey(cls);
-            if (cls.equals("pvehicle")) { int best = -1; for (Map.Entry<Long, Integer> e : colls.entrySet()) { if ((int) (e.getKey() >> 32) != c) continue; int ne2 = i32(read(e.getValue() + 20, 4), 0); if (ne2 > best) { best = ne2; at = e.getValue(); } } }
             byte[] h = read(at, 32);
             int ne = i32(h, 20), nt = i32(h, 24) & 0xFFFF;
             VltClass vc = classes.get(c);
@@ -2120,6 +2119,21 @@ final class CarConverter {
             byte[] rec = read(at, size);
             put32(rec, 0, attribKey(dst));
             if (parent != null) put32(rec, 8, attribKey(parent));
+            int graftSrc = 0;
+            if (cls.equals("pvehicle")) {
+                int rk = attribKey("rigidbodyspecs"); boolean has = false;
+                for (int e = 0; e < ne; e++) if (i32(rec, 32 + nt * 4 + e * 12) == rk) has = true;
+                if (!has) for (Map.Entry<Long, Integer> en : colls.entrySet()) {
+                    if ((int) (en.getKey() >> 32) != c || graftSrc != 0) continue;
+                    int dat = en.getValue(); byte[] dh = read(dat, 32);
+                    int dne = i32(dh, 20), dnt = i32(dh, 24) & 0xFFFF, dents = dat + 32 + dnt * 4;
+                    for (int e = 0; e < dne; e++) if (i32(read(dents + e * 12, 4), 0) == rk) {
+                        rec = Arrays.copyOf(rec, size + 12);
+                        System.arraycopy(read(dents + e * 12, 12), 0, rec, size, 12);
+                        graftSrc = dents + e * 12; size += 12; ne++; put32(rec, 20, ne); break;
+                    }
+                }
+            }
             newVlt.zeros(align(newVlt.n, 8) - newVlt.n);
             int newAt = dataEnd + newVlt.n;
             int[] lf = allFix(at + 0x1C);
@@ -2130,7 +2144,7 @@ final class CarConverter {
             int entsAt = 32 + nt * 4;
             for (int e = 0; e < ne; e++) {
                 int fk = i32(rec, entsAt + e * 12), fl = u16(rec, entsAt + e * 12 + 10);
-                int[] pf = allFix(at + entsAt + e * 12 + 4);
+                int[] pf = allFix((graftSrc != 0 && e == ne - 1 ? graftSrc : at + entsAt + e * 12) + 4);
                 int[] d = vc.fields.get(fk);
                 if (pf == null || (fl & 0x20) != 0 || d == null) continue;
                 Integer al = aligns.get(pair(c, fk));
