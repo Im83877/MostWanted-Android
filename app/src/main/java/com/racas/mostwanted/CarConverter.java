@@ -927,7 +927,7 @@ final class CarConverter {
         List<Solid> add = new ArrayList<>();
         for (Solid s : solids) {
             if (!s.name.endsWith("_B")) continue;
-            if (!s.name.contains("TIRE") && !s.name.contains("WHEEL")) continue;
+            if (!s.name.contains("TIRE")) continue;
             for (char lod : "ACDE".toCharArray()) {
                 String name = s.name.substring(0, s.name.length() - 1) + lod;
                 if (have.contains(name)) continue;
@@ -2112,6 +2112,7 @@ final class CarConverter {
 
         private void cloneAt(String cls, int at, String dst, String parent) {
             int c = attribKey(cls);
+            if (cls.equals("pvehicle")) { int best = -1; for (Map.Entry<Long, Integer> e : colls.entrySet()) { if ((int) (e.getKey() >> 32) != c) continue; int ne2 = i32(read(e.getValue() + 20, 4), 0); if (ne2 > best) { best = ne2; at = e.getValue(); } } }
             byte[] h = read(at, 32);
             int ne = i32(h, 20), nt = i32(h, 24) & 0xFFFF;
             VltClass vc = classes.get(c);
