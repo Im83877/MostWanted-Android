@@ -919,6 +919,30 @@ final class CarConverter {
         put32(s.head, 0x10, s.hash);
     }
 
+    // a mod wheel often ships one LOD only; the game still asks for the
+    // far ones by name, and a missing name is a missing wheel
+    private static void fillWheelLods(List<Solid> solids, Consumer<String> log) {
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (Solid s : solids) have.add(s.name);
+        List<Solid> add = new ArrayList<>();
+        for (Solid s : solids) {
+            if (!s.name.endsWith("_B")) continue;
+            if (!s.name.contains("TIRE") && !s.name.contains("WHEEL")) continue;
+            for (char lod : "CDE".toCharArray()) {
+                String name = s.name.substring(0, s.name.length() - 1) + lod;
+                if (have.contains(name)) continue;
+                Solid c = new Solid();
+                c.flags = s.flags; c.verts = s.verts; c.ngroups = s.ngroups; c.tris = s.tris;
+                c.head = Arrays.copyOf(s.head, s.head.length);
+                c.tex = s.tex; c.sha = s.sha; c.groups = s.groups; c.ib = s.ib;
+                c.vb = new ArrayList<>(s.vb);
+                renameSolid(c, name);
+                add.add(c); have.add(name);
+            }
+        }
+        if (!add.isEmpty()) { solids.addAll(add); log.accept("geometry: filled " + add.size() + " missing wheel LODs"); }
+    }
+
     // an 8 byte entry's place in a table, added if it is new
     private static int tableEntry(Buf table, byte[] entries, int at) {
         for (int i = 0; i + 8 <= table.n; i += 8)
@@ -2370,6 +2394,9 @@ final class CarConverter {
                 Matcher m = FIELD.matcher(w[3]);
                 if (!m.matches()) continue;
                 String name = m.group(1);
+                // the sound classes are filtered out, so their references
+                // must not be written either or the car goes silent
+                if (name.equals("engineaudio") || name.equals("ShiftSND") || name.equals("TurboSND")) { skipped.merge("sound reference " + name, 1, Integer::sum); continue; }
                 int index = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
                 String member = w.length > 5 ? w[4] : null, text = w[w.length - 1];
                 if (!v.has(cls, node)) {
@@ -2717,6 +2744,7 @@ final class CarConverter {
         // thinned first, each attachment alone, so the body they go into stays under a solid's vertex count
         reduceLods(solids, log);
         mergeAttachments(solids, log);
+        fillWheelLods(solids, log);
         pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
 
         List<Texture> tex = readModTextures(mt);
