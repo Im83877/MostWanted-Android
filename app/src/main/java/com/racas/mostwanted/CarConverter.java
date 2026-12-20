@@ -2065,9 +2065,27 @@ final class CarConverter {
             return base;
         }
 
-        void cloneNode(String cls, String src, String dst, String parent) {
+        boolean addNode(String cls, String parent, String name) {
             int c = attribKey(cls);
-            int at = colls.get(pair(c, attribKey(src)));
+            if (has(cls, name)) return true;
+            if (!classes.containsKey(c)) return false;
+            Integer at = colls.get(pair(c, attribKey(parent)));
+            if (at == null) {
+                for (Map.Entry<Long, Integer> e : colls.entrySet()) {
+                    if ((int) (e.getKey() >> 32) == c) { at = e.getValue(); break; }
+                }
+            }
+            if (at == null) return false;
+            cloneAt(cls, at, name, parent);
+            return true;
+        }
+
+        void cloneNode(String cls, String src, String dst, String parent) {
+            cloneAt(cls, colls.get(pair(attribKey(cls), attribKey(src))), dst, parent);
+        }
+
+        private void cloneAt(String cls, int at, String dst, String parent) {
+            int c = attribKey(cls);
             byte[] h = read(at, 32);
             int ne = i32(h, 20), nt = i32(h, 24) & 0xFFFF;
             VltClass vc = classes.get(c);
@@ -2334,7 +2352,10 @@ final class CarConverter {
             String op = w[0], cls = w.length > 1 ? w[1] : "";
             if (cls.equals("emitterdata") || cls.equals("emittergroup")) continue;
             Vault v = cls.equals("frontend") ? fe : main;
-            if (op.equals("copy_node") && w.length >= 5) {
+            if (op.equals("add_node") && w.length >= 4) {
+                if (v.addNode(cls, w[2], w[3])) done++;
+                else skipped.merge("add " + cls + " " + w[3], 1, Integer::sum);
+            } else if (op.equals("copy_node") && w.length >= 5) {
                 if (!v.has(cls, w[2])) {
                     skipped.merge("copy " + cls + " " + w[2] + ": source missing", 1, Integer::sum);
                     continue;
