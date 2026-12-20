@@ -721,7 +721,7 @@ final class CarConverter {
         Solid s = new Solid();
         s.name = name.substring(0, name.length() - 1) + "BCDE".charAt(lod);
         s.mark = mark;
-        s.hash = bhash(s.name);
+        s.hash = bhash(name);
         int nIdx = idx.length / 2;
         Buf gr = new Buf(), ib = new Buf();
         int start = 0, flagsOr = 0, totalV = 0;
