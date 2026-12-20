@@ -935,7 +935,7 @@ final class CarConverter {
                 c.flags = s.flags; c.verts = s.verts; c.ngroups = s.ngroups; c.tris = s.tris;
                 c.head = Arrays.copyOf(s.head, s.head.length);
                 c.tex = Arrays.copyOf(s.tex, s.tex.length); c.sha = Arrays.copyOf(s.sha, s.sha.length); c.groups = Arrays.copyOf(s.groups, s.groups.length); c.ib = Arrays.copyOf(s.ib, s.ib.length);
-                c.vb = new ArrayList<>(s.vb);
+                c.vb = new ArrayList<>(); for (byte[] v : s.vb) c.vb.add(Arrays.copyOf(v, v.length));
                 renameSolid(c, name);
                 add.add(c); have.add(name);
             }
@@ -2101,7 +2101,9 @@ final class CarConverter {
                 }
             }
             if (at == null) return false;
-            if (cls.equals("engine") || cls.equals("transmission") || cls.equals("chassis") || cls.equals("tires") || cls.equals("brakes") || cls.equals("induction") || cls.equals("rigidbodyspecs")) { int best = -1; for (Map.Entry<Long, Integer> e : colls.entrySet()) { if ((int) (e.getKey() >> 32) != c) continue; int ne = i32(read(e.getValue() + 20, 4), 0); if (ne > best) { best = ne; at = e.getValue(); } } }
+            if (cls.equals("engine") || cls.equals("transmission") || cls.equals("chassis") || cls.equals("tires") || cls.equals("brakes") || cls.equals("induction") || cls.equals("rigidbodyspecs")) { int best = -1; for (Map.Entry<Long, Integer> e : colls.entrySet()) { if ((int) (e.getKey() >> 32) != c) continue; int ne = i32(read(e.getValue() + 20, 4), 0);
+                if (cls.equals("transmission")) { int[] gd = classes.get(c).fields.get(attribKey("GEAR_RATIO")); if (gd != null && (gd[4] & 2) != 0) { int[] gf = allFix(e.getValue() + 0x1C); if (gf != null) ne = u16(bin.a, gf[3] + gd[1] + 2); } }
+                if (ne > best) { best = ne; at = e.getValue(); } } }
             cloneAt(cls, at, name, parent);
             return true;
         }
