@@ -463,7 +463,8 @@ void ResetCarFrame(X86Context& ctx) {
         fprintf(f, "object=%x resetable=%x beda=%x\n", object, resetable, resetable - object);
         for (uint32_t o = 0; o < 0x200; o += 4) {
             uint32_t v = kernel::R32(object + o);
-            if (v > 0x300000 && v < 0x500000) fprintf(f, "obj+%x = %x\n", o, v);
+            float fv; __builtin_memcpy(&fv, &v, 4);
+            fprintf(f, "obj+%x = %x %f\n", o, v, fv);
         }
         fclose(f);
     }
