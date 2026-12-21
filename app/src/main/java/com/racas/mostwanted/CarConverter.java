@@ -85,7 +85,7 @@ final class CarConverter {
     }
 
     private static final Pattern WANTED = Pattern.compile(
-            "(.*/)?([^/]+/(geometry|textures)\\.bin|cartypeinfo[^/]*\\.bin|[^/]*\\.nfsms|[^/]*\\.end"
+            "(.*/)?([^/]+/(geometry|textures)\\.bin|cartypeinfo[^/]*"
             + "|[^/]*secondary_logo[^/]*)");
 
     // an archive's files worth keeping for convert, its paths with / in them
@@ -2775,7 +2775,7 @@ final class CarConverter {
         pack.textures = buildTextures(tex, disc.load("CARS\\GALLARDO\\TEXTURES.BIN"), car);
 
         pack.manufacturer = "LAMBORGHINI";
-        String ci = findFile(mod, "cartypeinfo[^/]*\\.bin");
+        String ci = findFile(mod, "cartypeinfo[^/]*");
         if (ci != null) {
             byte[] raw = mod.get(ci);
             Matcher m = Pattern.compile(Pattern.quote(car) + "\0([A-Za-z0-9 ]+)\0").matcher(latin(raw, 0, raw.length));
