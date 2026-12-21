@@ -1,6 +1,7 @@
 #include "common/options.h"
 #include "core/input.h"
 #include "kernel/kernel.h"
+#include <cstdio>
 
 namespace game {
 bool AutoDriverPad(int port, input::Pad& pad) {
@@ -13,6 +14,25 @@ bool AutoDriverPad(int port, input::Pad& pad) {
       panggil_ke = 0;
     }
     return false;
+  }
+  if (panggil_ke == 0) {
+    int ketemu = 0, diubah = 0;
+    for (uint32_t a = 0x80000000; a < 0x90000000; a += 4) {
+      if (kernel::R32(a) != 0x2795ba20) continue;
+      ketemu++;
+      float f1, f2;
+      uint32_t v1 = kernel::R32(a + 0x3c), v2 = kernel::R32(a + 0x54);
+      __builtin_memcpy(&f1, &v1, 4); __builtin_memcpy(&f2, &v2, 4);
+      if (f1 >= 0 && f1 <= 1 && f2 >= 0 && f2 <= 1) {
+        kernel::W32(a + 0x3c, 0x3f800000);
+        kernel::W32(a + 0x54, 0x3f800000);
+        diubah++;
+      }
+    }
+    if (FILE* f = fopen("/sdcard/Download/shortcutlog.txt", "w")) {
+      fprintf(f, "ketemu=%d diubah=%d\n", ketemu, diubah);
+      fclose(f);
+    }
   }
   if (panggil_ke < 6) {
     auto& ctx = kernel::CurrentContext();
