@@ -84,7 +84,8 @@ bool Racing();    // src/game/game.cpp, any thread: the game flow is in a race (
 inline std::atomic<bool> g_reset_car{false};  // native/touch.cpp's RESET, taken by ResetCarFrame
 void ResetCarFrame(X86Context& ctx);          // src/game/game.cpp: game thread, at each present
 void DragShiftFrame(X86Context& ctx);   // src/game/game.cpp: game thread, at each present
-void MusicFrame(X86Context& ctx);                 // src/game/game.cpp: game thread, at each present
+void MusicFrame(X86Context& ctx);
+void AutoDriverFrame(X86Context& ctx); // src/game/auto_driver.cpp: game thread                 // src/game/game.cpp: game thread, at each present
 void ModCarsFrame(X86Context& ctx);     // src/game/car_mods.cpp: game thread, at each present
 uint32_t ModCarTexture(X86Context& ctx, uint32_t hash);  // src/game/car_mods.cpp: an add-on's name texture, or 0
 void TexturePacksFrame(X86Context& ctx);  // src/game/texture_packs.cpp: game thread, at each present

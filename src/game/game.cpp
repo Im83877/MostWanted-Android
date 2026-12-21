@@ -279,6 +279,7 @@ bool MoviePlaying() { return NowMs() - g_movie_tick_ms < 500; }
 // music) held at 0 and My Music at no level, given back as they were after; the engines and the rest play on. A build
 // before held both at 0 by default and they were saved so: given back once (music_restored)
 void MusicFrame(X86Context& ctx) {
+  AutoDriverFrame(ctx);
     {   // CUSTOM HEAT: panggil SetWorldHeat sendiri, script jarang manggil
         float hh = Opt().cheat_custom_heat;
         static int tick = 0;

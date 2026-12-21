@@ -4,18 +4,32 @@
 #include <cstdio>
 
 namespace game {
-bool AutoDriverPad(int port, input::Pad& pad) {
-  if (port != 0) return false;
+bool AutoDriverPad(int port, input::Pad& pad) { return false; }
+
+static void LogLangkah(const char* t) {
+  if (FILE* f = fopen("/sdcard/Download/autolog.txt", "a")) {
+    fprintf(f, "%s\n", t); fclose(f);
+  }
+}
+static void Panggil(X86Context& ctx, uint32_t fn, uint32_t arg) {
+  uint32_t saved[] = {ctx.eax, ctx.ecx, ctx.edx, ctx.ebx, ctx.esi, ctx.edi, ctx.ebp};
+  kernel::CallGuest(ctx, fn, {arg});
+  ctx.eax=saved[0], ctx.ecx=saved[1], ctx.edx=saved[2], ctx.ebx=saved[3],
+  ctx.esi=saved[4], ctx.edi=saved[5], ctx.ebp=saved[6];
+}
+void AutoDriverFrame(X86Context& ctx) {
   static int panggil_ke = 0;
-  if (Opt().cheat_auto_driver == false) {
+  if (!Opt().cheat_auto_driver) {
     if (panggil_ke > 0) {
-      auto& ctx = kernel::CurrentContext();
-      kernel::CallGuest(ctx, 0x190AC0, {1}); // ClearAIControl - OFF mati total, balik player
+      LogLangkah("sebelum clear");
+      Panggil(ctx, 0x190AC0, 1);
+      LogLangkah("sesudah clear");
       panggil_ke = 0;
     }
-    return false;
+    return;
   }
   if (panggil_ke == 0) {
+    LogLangkah("sebelum scan");
     int ketemu = 0, diubah = 0;
     for (uint32_t a = 0x80000000; a < 0x90000000; a += 4) {
       if (kernel::R32(a) != 0x2795ba20) continue;
@@ -30,15 +44,15 @@ bool AutoDriverPad(int port, input::Pad& pad) {
       }
     }
     if (FILE* f = fopen("/sdcard/Download/shortcutlog.txt", "w")) {
-      fprintf(f, "ketemu=%d diubah=%d\n", ketemu, diubah);
-      fclose(f);
+      fprintf(f, "ketemu=%d diubah=%d\n", ketemu, diubah); fclose(f);
     }
+    LogLangkah("sesudah scan");
   }
   if (panggil_ke < 6) {
-    auto& ctx = kernel::CurrentContext();
-    kernel::CallGuest(ctx, 0x190a50, {1});
+    LogLangkah("sebelum force");
+    Panggil(ctx, 0x190a50, 1);
+    LogLangkah("sesudah force");
     panggil_ke++;
   }
-  return false;
 }
 }
