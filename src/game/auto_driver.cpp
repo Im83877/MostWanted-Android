@@ -31,7 +31,7 @@ void AutoDriverFrame(X86Context& ctx) {
   if (panggil_ke == 0) {
     LogLangkah("sebelum scan");
     int ketemu = 0, diubah = 0;
-    for (uint32_t a = 0x80000000; a < 0x90000000; a += 4) {
+    for (uint32_t a = 0x80000000; a < 0x88000000; a += 4) {
       if (kernel::R32(a) != 0x2795ba20) continue;
       ketemu++;
       float f1, f2;
