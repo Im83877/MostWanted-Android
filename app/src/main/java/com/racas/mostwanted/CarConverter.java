@@ -2259,7 +2259,7 @@ final class CarConverter {
         String setMake(String node, String manufacturer) {
             int at = allFix(colls.get(pair(attribKey("frontend"), attribKey(node))) + 0x1C)[3] + MAKE_OFFSET;
             int make = makeIndex(manufacturer);
-            if (make < 0 || make >= MAKES.length) make = 0;
+            if (make < 0 || make >= MAKES.length) make = 1;
             bin.a[at] = (byte) make;
             return make > 0 ? MAKES[make]
                 : manufacturer.toUpperCase().replace(' ', '_');
@@ -2768,7 +2768,6 @@ final class CarConverter {
         reduceLods(solids, log);
         mergeAttachments(solids, log);
         fillWheelLods(solids, log);
-            reduceLods(solids, log);
         pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
 
         List<Texture> tex = readModTextures(mt);
