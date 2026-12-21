@@ -2778,7 +2778,7 @@ final class CarConverter {
         String ci = findFile(mod, "cartypeinfo[^/]*\\.bin");
         if (ci != null) {
             byte[] raw = mod.get(ci);
-            Matcher m = Pattern.compile(Pattern.quote(car) + "\0([A-Z0-9 ]+)\0").matcher(latin(raw, 0, raw.length));
+            Matcher m = Pattern.compile(Pattern.quote(car) + "\0([A-Za-z0-9 ]+)\0").matcher(latin(raw, 0, raw.length));
             if (m.find()) pack.manufacturer = m.group(1);
         }
         String script = findScript(mod, car);
@@ -2801,7 +2801,7 @@ final class CarConverter {
             }
             if (found != null) break;
         }
-        if (found == null && ci == null) found = any;
+        if (found == null && (ci == null || "LAMBORGHINI".equals(pack.manufacturer))) found = any;
         if (found != null) {
             pack.manufacturer = found[0];
             pack.title = found[1];
