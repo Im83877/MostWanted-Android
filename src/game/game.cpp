@@ -5,6 +5,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <strings.h>
 #include <string>
@@ -458,9 +459,13 @@ void ResetCarFrame(X86Context& ctx) {
     ctx.ecx = object;
     uint32_t resetable = kernel::CallGuest(ctx, kFindInterface, {kIResetable});
     if (!resetable) return;
-    for (uint32_t o = 0; o < 0x200; o += 4) {
-        uint32_t v = kernel::R32(resetable - 0x50 + o);
-        if (v > 0x300000 && v < 0x500000) LOGR("obj+%x = %x", o, v);
+    if (FILE* f = fopen("/sdcard/Download/objlog.txt", "w")) {
+        fprintf(f, "object=%x resetable=%x beda=%x\n", object, resetable, resetable - object);
+        for (uint32_t o = 0; o < 0x200; o += 4) {
+            uint32_t v = kernel::R32(object + o);
+            if (v > 0x300000 && v < 0x500000) fprintf(f, "obj+%x = %x\n", o, v);
+        }
+        fclose(f);
     }
     ctx.ecx = resetable;
     uint32_t done = kernel::CallGuest(ctx, kernel::R32(kernel::R32(resetable) + kResetVehicle), {0}) & 0xFF;
