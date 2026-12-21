@@ -2782,9 +2782,7 @@ final class CarConverter {
             if (m.find()) pack.manufacturer = m.group(1);
         }
         String script = findScript(mod, car);
-        if (script != null) pack.script = latin(mod.get(script), 0, mod.get(script).length)
-                    .replaceAll("(?m)^add_node (ecar|pvehicle) racers ", "copy_node $1 gallardo racers ")
-                    .getBytes(StandardCharsets.ISO_8859_1);
+        if (script != null) pack.script = mod.get(script);
         for (String k : mod.keySet()) if (k.toLowerCase(Locale.ROOT).endsWith("_collisions")) pack.collision = mod.get(k);
         pack.title = titleCase(car);
         // the name from the strings an installer adds: english.end's first, then any other .end (a repack's own script).
