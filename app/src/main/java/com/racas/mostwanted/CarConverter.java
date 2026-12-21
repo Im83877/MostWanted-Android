@@ -2214,7 +2214,7 @@ final class CarConverter {
 
         private int arrayItem(int base, int index, int al) {
             int count = u16(bin.a, base), cap = u16(bin.a, base + 2), el = u16(bin.a, base + 4);
-            if (index >= cap) return -1;
+            if (index >= cap) { log("array full index " + index + " count " + count + " cap " + cap + " el " + el); return -1; }
             if (index >= count) put16(bin.a, base, index + 1);
             return base + align(8, al) + index * el;
         }
