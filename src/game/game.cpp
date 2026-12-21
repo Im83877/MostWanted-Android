@@ -460,7 +460,7 @@ void ResetCarFrame(X86Context& ctx) {
     if (!resetable) return;
     for (uint32_t o = 0; o < 0x200; o += 4) {
         uint32_t v = kernel::R32(resetable - 0x50 + o);
-        if (v > 0x300000 && v < 0x500000) LOGI("obj+%x = %x", o, v);
+        if (v > 0x300000 && v < 0x500000) LOGR("obj+%x = %x", o, v);
     }
     ctx.ecx = resetable;
     uint32_t done = kernel::CallGuest(ctx, kernel::R32(kernel::R32(resetable) + kResetVehicle), {0}) & 0xFF;
