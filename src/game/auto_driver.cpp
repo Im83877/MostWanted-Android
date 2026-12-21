@@ -44,7 +44,17 @@ void AutoDriverFrame(X86Context& ctx) {
       }
     }
     if (FILE* f = fopen("/sdcard/Download/shortcutlog.txt", "w")) {
-      fprintf(f, "ketemu=%d diubah=%d\n", ketemu, diubah); fclose(f);
+      fprintf(f, "ketemu=%d diubah=%d\n", ketemu, diubah);
+      for (uint32_t a = 0x80000000; a < 0x88000000; a += 4) {
+        if (kernel::R32(a) != 0x2795ba20) continue;
+        fprintf(f, "--- %x\n", a);
+        for (int o = -16; o < 0x70; o += 4) {
+          uint32_t v = kernel::R32(a + o); float fl;
+          __builtin_memcpy(&fl, &v, 4);
+          fprintf(f, "%x %x %f\n", o, v, fl);
+        }
+      }
+      fclose(f);
     }
     LogLangkah("sesudah scan");
   }
