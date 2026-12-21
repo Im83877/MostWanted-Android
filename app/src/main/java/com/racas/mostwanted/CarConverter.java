@@ -2360,6 +2360,9 @@ final class CarConverter {
         try {
             return ints(Float.floatToRawIntBits((float) Double.parseDouble(text)));
         } catch (NumberFormatException e) {
+            String clean = text.replace(String.valueOf((char)34), "").trim();
+            if (size == 4) return ints(attribKey(clean));
+            if (size == 8) { long k = stringKey64(clean); return ints((int)k, (int)(k>>>32)); }
             return null;
         }
     }
