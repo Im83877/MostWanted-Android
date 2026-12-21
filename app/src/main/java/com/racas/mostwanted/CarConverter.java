@@ -1219,6 +1219,7 @@ final class CarConverter {
         boolean merged = mergeAttachments(solids, log);
         if (!merged && geometry.length() <= MAX_GEOMETRY + (64L << 10)) return;
         reduceLods(solids, log);
+        for (Solid tq : solids) if (tq.name.contains("TIRE")) log.accept("tire " + tq.name + " " + String.format("%08x", tq.hash) + " v" + tq.verts + " t" + tq.tris + " g" + tq.ngroups);
         File temp = new File(geometry.getPath() + ".new");
         Files.write(temp.toPath(), buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN")));
         Files.move(temp.toPath(), geometry.toPath(), StandardCopyOption.REPLACE_EXISTING);
@@ -2259,7 +2260,7 @@ final class CarConverter {
         String setMake(String node, String manufacturer) {
             int at = allFix(colls.get(pair(attribKey("frontend"), attribKey(node))) + 0x1C)[3] + MAKE_OFFSET;
             int make = makeIndex(manufacturer);
-            if (make < 0 || make >= MAKES.length) make = 1;
+            if (make < 0 || make >= MAKES.length) make = 0;
             bin.a[at] = (byte) make;
             return make > 0 ? MAKES[make]
                 : manufacturer.toUpperCase().replace(' ', '_');
@@ -2360,9 +2361,6 @@ final class CarConverter {
         try {
             return ints(Float.floatToRawIntBits((float) Double.parseDouble(text)));
         } catch (NumberFormatException e) {
-            String clean = text.replace(String.valueOf((char)34), "").trim();
-            if (size == 4) return ints(attribKey(clean));
-            if (size == 8) { long k = stringKey64(clean); return ints((int)k, (int)(k>>>32)); }
             return null;
         }
     }
