@@ -45,6 +45,14 @@ void AutoDriverFrame(X86Context& ctx) {
     }
     if (FILE* f = fopen("/sdcard/Download/shortcutlog.txt", "w")) {
       fprintf(f, "ketemu=%d diubah=%d\n", ketemu, diubah);
+      uint32_t def=0;
+      for (uint32_t a=0x80000000;a<0x88000000;a+=4)
+        if (kernel::R32(a)==0x2795ba20 && kernel::R32(a+0x20)==0x3f800000) def=a;
+      fprintf(f,"def=%x\n",def);
+      int tunjuk=0;
+      for (uint32_t a=0x80000000;a<0x88000000;a+=4)
+        if (def && kernel::R32(a)==def) { fprintf(f,"nunjuk %x\n",a); tunjuk++; }
+      fprintf(f,"total nunjuk=%d\n",tunjuk);
       for (uint32_t a = 0x80000000; a < 0x88000000; a += 4) {
         if (kernel::R32(a) != 0x2795ba20) continue;
         fprintf(f, "--- %x\n", a);
