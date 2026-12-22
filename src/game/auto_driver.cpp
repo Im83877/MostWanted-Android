@@ -45,7 +45,6 @@ void AutoDriverFrame(X86Context& ctx) {
       kernel::W32(a + 0x50, 0x3f800000);
       diubah++;
     }
-    }
     if (FILE* f = fopen("/sdcard/Download/shortcutlog.txt", "w")) {
       fprintf(f, "ketemu=%d diubah=%d\n", ketemu, diubah);
       uint32_t def=0;
