@@ -31,17 +31,20 @@ void AutoDriverFrame(X86Context& ctx) {
   if (panggil_ke == 0) {
     LogLangkah("sebelum scan");
     int ketemu = 0, diubah = 0;
-    for (uint32_t a = 0x80000000; a < 0x88000000; a += 4) {
-      if (kernel::R32(a) != 0x2795ba20) continue;
-      ketemu++;
+    for (uint32_t a = 0x80000000; a < 0x88000000 - 0x58; a += 4) {
+      if (kernel::R32(a) != 5 || kernel::R32(a+4) != 0 ||
+          kernel::R32(a+8) != 5 || kernel::R32(a+12) != 5) continue;
       float f1, f2;
-      uint32_t v1 = kernel::R32(a + 0x3c), v2 = kernel::R32(a + 0x54);
+      uint32_t v1 = kernel::R32(a + 0x38), v2 = kernel::R32(a + 0x50);
       __builtin_memcpy(&f1, &v1, 4); __builtin_memcpy(&f2, &v2, 4);
-      if (f1 >= 0 && f1 <= 1 && f2 >= 0 && f2 <= 1) {
-        kernel::W32(a + 0x3c, 0x3f800000);
-        kernel::W32(a + 0x54, 0x3f800000);
-        diubah++;
-      }
+      bool ok1 = (f1 >= 0 && f1 <= 1) || v1 == 0xeffecadd;
+      bool ok2 = (f2 >= 0 && f2 <= 1);
+      if (!ok1 || !ok2) continue;
+      ketemu++;
+      kernel::W32(a + 0x38, 0x3f800000);
+      kernel::W32(a + 0x50, 0x3f800000);
+      diubah++;
+    }
     }
     if (FILE* f = fopen("/sdcard/Download/shortcutlog.txt", "w")) {
       fprintf(f, "ketemu=%d diubah=%d\n", ketemu, diubah);
