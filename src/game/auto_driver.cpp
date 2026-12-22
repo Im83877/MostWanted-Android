@@ -55,6 +55,13 @@ void AutoDriverFrame(X86Context& ctx) {
       for (uint32_t a=0x80000000;a<0x88000000;a+=4)
         if (def && kernel::R32(a)==def) { fprintf(f,"nunjuk %x\n",a); tunjuk++; }
       fprintf(f,"total nunjuk=%d\n",tunjuk);
+      int teks=0;
+      for (uint32_t a=0x80000000;a<0x88000000-8;a+=4)
+        if (kernel::R32(a)==0x726f6873 && kernel::R32(a+4)==0x74756374) {
+          if (teks<20) fprintf(f,"teks shortcut %x\n",a);
+          teks++;
+        }
+      fprintf(f,"total teks=%d\n",teks);
       for (uint32_t a = 0x80000000; a < 0x88000000; a += 4) {
         if (kernel::R32(a) != 0x2795ba20) continue;
         fprintf(f, "--- %x\n", a);
