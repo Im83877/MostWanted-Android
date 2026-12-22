@@ -2,6 +2,7 @@
 #include "core/input.h"
 #include "kernel/kernel.h"
 #include <cstdint>
+#include <cstdio>
 
 namespace game {
 bool AutoDriverPad(int port, input::Pad& pad) { return false; }
@@ -15,7 +16,7 @@ static void Panggil(X86Context& ctx, uint32_t fn, uint32_t arg) {
 
 static int PaksaShortcut() {
   int kena = 0;
-  for (uint32_t a = 0x80000000; a < 0x90000000; a += 4) {
+  for (uint32_t a = 0x80000000; a < 0x87FFFF00; a += 4) {
     if (kernel::R32(a) != 0x2795ba20) continue;
     if (kernel::R32(a + 0x38) != 0x16faba11) continue;
     if (kernel::R32(a + 0x50) != 0x4efb950a) continue;
@@ -23,6 +24,7 @@ static int PaksaShortcut() {
     kernel::W32(a + 0x54, 0x3f800000);
     kena++;
   }
+  if (FILE* f=std::fopen("/sdcard/Download/shortcutlog.txt","a")) { std::fprintf(f,"kena=%d\n",kena); std::fclose(f); }
   return kena;
 }
 
