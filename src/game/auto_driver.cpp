@@ -2,6 +2,8 @@
 #include "core/input.h"
 #include "kernel/kernel.h"
 #include <cstdio>
+#include <cstdint>
+#include <cstring>
 
 namespace game {
 bool AutoDriverPad(int port, input::Pad& pad) { return false; }
@@ -17,64 +19,57 @@ static void Panggil(X86Context& ctx, uint32_t fn, uint32_t arg) {
   ctx.eax=saved[0], ctx.ecx=saved[1], ctx.edx=saved[2], ctx.ebx=saved[3],
   ctx.esi=saved[4], ctx.edi=saved[5], ctx.ebp=saved[6];
 }
+
+static const uint32_t AWAL = 0x87000000, AKHIR = 0x88000000;
+static uint32_t* foto = nullptr;
+static long baris = 0;
+static bool MasukAkal(uint32_t v) {
+  float f; memcpy(&f, &v, 4);
+  return f > 0.001f && f <= 2.0f;
+}
+static void FotoAwal() {
+  if (!foto) foto = new uint32_t[(AKHIR - AWAL) / 4];
+  for (uint32_t a = AWAL; a < AKHIR; a += 4) foto[(a - AWAL) / 4] = kernel::R32(a);
+  baris = 0;
+  if (FILE* f = fopen("/sdcard/Download/pantau.txt", "w")) {
+    fprintf(f, "pantau mulai\n"); fclose(f);
+  }
+}
+static void Pantau(int frame) {
+  if (!foto || baris > 200000) return;
+  FILE* f = fopen("/sdcard/Download/pantau.txt", "a");
+  if (!f) return;
+  for (uint32_t a = AWAL; a < AKHIR; a += 4) {
+    uint32_t lama = foto[(a - AWAL) / 4], baru = kernel::R32(a);
+    if (baru == lama) continue;
+    foto[(a - AWAL) / 4] = baru;
+    if (!MasukAkal(lama) || !MasukAkal(baru)) continue;
+    float fl, fb; memcpy(&fl, &lama, 4); memcpy(&fb, &baru, 4);
+    fprintf(f, "%d %x %f %f\n", frame, a, fl, fb);
+    if (++baris > 200000) break;
+  }
+  fclose(f);
+}
+
 void AutoDriverFrame(X86Context& ctx) {
   static int panggil_ke = 0;
+  static int frame = 0;
   if (!Opt().cheat_auto_driver) {
     if (panggil_ke > 0) {
       LogLangkah("sebelum clear");
       Panggil(ctx, 0x190AC0, 1);
       LogLangkah("sesudah clear");
-      panggil_ke = 0;
+      panggil_ke = 0; frame = 0;
     }
     return;
   }
   if (panggil_ke == 0) {
-    LogLangkah("sebelum scan");
-    int ketemu = 0, diubah = 0;
-    for (uint32_t a = 0x80000000; a < 0x88000000 - 0x58; a += 4) {
-      if (kernel::R32(a) != 5 || kernel::R32(a+4) != 0 ||
-          kernel::R32(a+8) != 5 || kernel::R32(a+12) != 5) continue;
-      float f1, f2;
-      uint32_t v1 = kernel::R32(a + 0x38), v2 = kernel::R32(a + 0x50);
-      __builtin_memcpy(&f1, &v1, 4); __builtin_memcpy(&f2, &v2, 4);
-      bool ok1 = (f1 >= 0 && f1 <= 1) || v1 == 0xeffecadd;
-      bool ok2 = (f2 >= 0 && f2 <= 1);
-      if (!ok1 || !ok2) continue;
-      ketemu++;
-      kernel::W32(a + 0x38, 0x3f800000);
-      kernel::W32(a + 0x50, 0x3f800000);
-      diubah++;
-    }
-    if (FILE* f = fopen("/sdcard/Download/shortcutlog.txt", "w")) {
-      fprintf(f, "ketemu=%d diubah=%d\n", ketemu, diubah);
-      uint32_t def=0;
-      for (uint32_t a=0x80000000;a<0x88000000;a+=4)
-        if (kernel::R32(a)==0x2795ba20 && kernel::R32(a+0x20)==0x3f800000) def=a;
-      fprintf(f,"def=%x\n",def);
-      int tunjuk=0;
-      for (uint32_t a=0x80000000;a<0x88000000;a+=4)
-        if (def && kernel::R32(a)==def) { fprintf(f,"nunjuk %x\n",a); tunjuk++; }
-      fprintf(f,"total nunjuk=%d\n",tunjuk);
-      int teks=0;
-      for (uint32_t a=0x80000000;a<0x88000000-8;a+=4)
-        if (kernel::R32(a)==0x726f6873 && kernel::R32(a+4)==0x74756374) {
-          if (teks<20) fprintf(f,"teks shortcut %x\n",a);
-          teks++;
-        }
-      fprintf(f,"total teks=%d\n",teks);
-      for (uint32_t a = 0x80000000; a < 0x88000000; a += 4) {
-        if (kernel::R32(a) != 0x2795ba20) continue;
-        fprintf(f, "--- %x\n", a);
-        for (int o = -16; o < 0x70; o += 4) {
-          uint32_t v = kernel::R32(a + o); float fl;
-          __builtin_memcpy(&fl, &v, 4);
-          fprintf(f, "%x %x %f\n", o, v, fl);
-        }
-      }
-      fclose(f);
-    }
-    LogLangkah("sesudah scan");
+    LogLangkah("sebelum foto");
+    FotoAwal();
+    LogLangkah("sesudah foto");
   }
+  frame++;
+  if (frame % 30 == 0) Pantau(frame);
   if (panggil_ke < 6) {
     LogLangkah("sebelum force");
     Panggil(ctx, 0x190a50, 1);
