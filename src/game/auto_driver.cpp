@@ -3,6 +3,7 @@
 #include "kernel/kernel.h"
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 
 namespace game {
 bool AutoDriverPad(int port, input::Pad& pad) { return false; }
@@ -14,17 +15,33 @@ static void Panggil(X86Context& ctx, uint32_t fn, uint32_t arg) {
   ctx.esi=saved[4], ctx.edi=saved[5], ctx.ebp=saved[6];
 }
 
+
+static float BacaAngka(const char* kunci, float bawaan) {
+  FILE* f = std::fopen("/sdcard/Download/modbyirham.txt", "r");
+  if (!f) return bawaan;
+  char baris[128]; float hasil = bawaan;
+  while (std::fgets(baris, sizeof(baris), f)) {
+    char nama[64]; float nilai;
+    if (std::sscanf(baris, "%63[^=]=%f", nama, &nilai) == 2 &&
+        std::strcmp(nama, kunci) == 0) hasil = nilai;
+  }
+  std::fclose(f);
+  return hasil;
+}
+
 static int PaksaShortcut() {
   int kena = 0;
+  float peluang = BacaAngka("peluang_shortcut", 1.0f);
+  uint32_t peluang_bits; std::memcpy(&peluang_bits, &peluang, 4);
   for (uint32_t a = 0x80000000; a < 0x87FFFF00; a += 4) {
     if (kernel::R32(a) != 0x2795ba20) continue;
     if (kernel::R32(a + 0x38) != 0x16faba11) continue;
     if (kernel::R32(a + 0x50) != 0x4efb950a) continue;
-    kernel::W32(a + 0x3c, 0x3f800000);
-    kernel::W32(a + 0x54, 0x3f800000);
+    kernel::W32(a + 0x3c, peluang_bits);
+    kernel::W32(a + 0x54, peluang_bits);
     kena++;
   }
-  if (FILE* f=std::fopen("/sdcard/Download/shortcutlog.txt","a")) { std::fprintf(f,"kena=%d\n",kena); std::fclose(f); }
+  if (BacaAngka("log_shortcut", 1) > 0) if (FILE* f=std::fopen("/sdcard/Download/shortcutlog.txt","a")) { std::fprintf(f,"kena=%d\n",kena); std::fclose(f); }
   return kena;
 }
 
