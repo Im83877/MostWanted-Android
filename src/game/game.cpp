@@ -460,25 +460,6 @@ void ResetCarFrame(X86Context& ctx) {
     ctx.ecx = object;
     uint32_t resetable = kernel::CallGuest(ctx, kFindInterface, {kIResetable});
     if (!resetable) return;
-    if (FILE* f = fopen("/sdcard/Download/objlog.txt", "w")) {
-        fprintf(f, "object=%x resetable=%x beda=%x\n", object, resetable, resetable - object);
-        for (uint32_t o = 0; o < 0x200; o += 4) {
-            uint32_t v = kernel::R32(object + o);
-            float fv; __builtin_memcpy(&fv, &v, 4);
-            fprintf(f, "obj+%x = %x %f\n", o, v, fv);
-        }
-        uint32_t subs[] = {0x40,0x50,0x60,0x70,0x80,0x8c,0x98,0xa0,0xe8,0xec,0xf0,0xf4,0xfc,0x10c,0x110};
-        for (uint32_t so : subs) {
-            uint32_t sub = kernel::R32(object + so);
-            fprintf(f, "--- sub+%x = %x\n", so, sub);
-            for (uint32_t o = 0; o < 0x80; o += 4) {
-                uint32_t v = kernel::R32(sub + o);
-                float fv; __builtin_memcpy(&fv, &v, 4);
-                fprintf(f, "sub+%x+%x = %x %f\n", so, o, v, fv);
-            }
-        }
-        fclose(f);
-    }
     ctx.ecx = resetable;
     uint32_t done = kernel::CallGuest(ctx, kernel::R32(kernel::R32(resetable) + kResetVehicle), {0}) & 0xFF;
     LOGI("reset car: %s", done ? "done" : "no place kept");
