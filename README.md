@@ -1,3 +1,13 @@
+# Modifikasi by Bang Irham
+
+Versi modifikasi dari MostWanted-Android dengan fitur **Cheat Menu** dan **ModLoader**.
+
+- Donate: https://sociabuzz.com/modbyirham/tribe
+- Facebook: https://www.facebook.com/share/1GNsKg2tok/
+
+Port aslinya oleh RanggaCasper, README aslinya ada di bawah ini.
+
+---
 # Need for Speed: Most Wanted for Android
 **English** | [Bahasa Indonesia](README.id.md)
 
