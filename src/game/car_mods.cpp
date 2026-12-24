@@ -115,6 +115,8 @@ const std::vector<uint32_t>& RemovedCars() {
 // GetTextureInfo's question, on the game thread: our TextureInfo for the name texture's hash, else 0
 uint32_t ModCarTexture(X86Context& ctx, uint32_t hash) {
     static std::map<uint32_t, uint32_t> made;
+    static std::map<uint32_t, int> seen;
+    if (!seen[hash]++) LOGR("tex: diminta %08x", hash);
     for (const Car& car : Cars()) {
         if (!car.name_texture || car.name_texture != hash) continue;
         if (uint32_t info = made[hash]) return info;
@@ -122,8 +124,11 @@ uint32_t ModCarTexture(X86Context& ctx, uint32_t hash) {
         std::vector<uint8_t> pixels;
         char file[32];
         std::snprintf(file, sizeof file, "D:\\name_%08x.dxt", hash);
-        if (!kernel::ReadGameFile(file, pixels) && !kernel::ReadGameFile("D:\\car_name.dxt", pixels)) return 0;
+        bool okfile = kernel::ReadGameFile(file, pixels) || kernel::ReadGameFile("D:\\car_name.dxt", pixels);
+        LOGR("tex: cocok %08x file %s %u byte", hash, okfile ? "ada" : "HILANG", unsigned(pixels.size()));
+        if (!okfile) return 0;
         uint32_t tmpl = kernel::CallGuest(ctx, 0xC5900, {kTemplateTexture, 0, 0});
+        LOGR("tex: template %08x isi %08x", tmpl, tmpl ? kernel::R32(tmpl) : 0);
         if (!tmpl || !kernel::R32(tmpl)) return 0;
         uint32_t info = mem::AllocSystem(kInfoBytes), plat = mem::AllocSystem(kPlatBytes);
         std::memcpy(kernel::HostPtr(info), kernel::HostPtr(tmpl), kInfoBytes);
@@ -145,6 +150,7 @@ uint32_t ModCarTexture(X86Context& ctx, uint32_t hash) {
                                   log2(car.height) << 24);
         kernel::W32(d3d + 16, 0);
         made[hash] = info;
+        LOGR("tex: jadi %08x info %08x", hash, info);
         return info;
     }
     return 0;
