@@ -2260,12 +2260,12 @@ final class CarConverter {
         String setMake(String node, String manufacturer) {
             int at = allFix(colls.get(pair(attribKey("frontend"), attribKey(node))) + 0x1C)[3] + MAKE_OFFSET;
             int make = makeIndex(manufacturer);
-            // an unknown make (a mod's own, FNF) must not be 0: the game reads an empty make name
-            // (0x140D40) and draws GENERIC_LOGO_256, temp350, never asking for SECONDARY_LOGO_<car>.
-            // The donor Gallardo's make opens that path; the car's own name texture answers it
-            if (make <= 0 || make >= MAKES.length) make = 15;
+            // an unknown make (a mod's own, FNF) stays 0 in the byte; src/game/car_mods.cpp hooks
+            // the make-name function (0x134250) and answers the real name, as the PC loader
+            // registering the make would. Borrowed makes drew their shield instead
+            if (make < 0 || make >= MAKES.length) make = 0;
             bin.a[at] = (byte) make;
-            return MAKES[make];
+            return make > 0 ? MAKES[make] : manufacturer.toUpperCase().replace(' ', '_');
         }
 
         // the wheels' places in a car's own copy of the Gallardo's; z stays, and each y keeps its side
@@ -2962,7 +2962,7 @@ final class CarConverter {
                     logoInfo = String.format("%08x %d %d %d", bhash("SECONDARY_LOGO_" + k.car), k.logoWidth, k.logoHeight, k.logoFormat);
                 }
                 list.append(String.format("%08x %08x %08x %s %s\n", attribKey(node), attribKey(node),
-                        bhash("CARNAME_" + make + "_" + k.car), logoInfo, k.title));
+                        bhash("CARNAME_" + make + "_" + k.car), logoInfo, k.title + "\t" + make));
                 log.accept("diag " + k.car + ": manufacturer=" + k.manufacturer + " make=" + make + " name=CARNAME_" + make + "_" + k.car
                         + " logo=" + (k.logo == null ? "NONE" : logoFile(k.car) + " " + k.logoWidth + "x" + k.logoHeight + " fmt=" + k.logoFormat + " bytes=" + k.logo.length));
                 logWheels(v, node, k, log);

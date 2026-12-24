@@ -37,9 +37,7 @@ constexpr uint32_t kCarTypes = 0x4D5800, kStockTypes = 84, kTypeSize = 0xD0, kTy
 
 constexpr uint32_t kTemplateTexture = 0xF37AF144;  // OPTIONS_ICON_AUDIO, a TextureInfo the front end always has
 
-struct Car {
-    uint32_t vehicle, frontend, name_texture, width, height, format;
-};
+struct Car { uint32_t vehicle, frontend, name_texture, width, height, format; std::string make; };
 
 const std::vector<Car>& Cars() {
     static const std::vector<Car> cars = [] {
@@ -57,8 +55,13 @@ const std::vector<Car>& Cars() {
             if (std::sscanf(line.c_str(), "%x %x %x %x %u %u %u %n", &vehicle, &frontend, &hash, &texture, &width, &height,
                             &format, &name) < 7 || !name)
                 continue;
-            out.push_back({vehicle, frontend, texture, width, height, format});
-            SetOwnString(hash, line.substr(name));
+            std::string rest = line.substr(name), title = rest, make;
+            if (size_t tab = rest.find('\t'); tab != std::string::npos) {
+                title = rest.substr(0, tab);
+                make = rest.substr(tab + 1);
+            }
+            out.push_back({vehicle, frontend, texture, width, height, format, make});
+            SetOwnString(hash, title);
         }
         return out;
     }();
@@ -152,6 +155,31 @@ uint32_t ModCarTexture(X86Context& ctx, uint32_t hash) {
         return info;
     }
     return 0;
+}
+
+// the make's name (0x134250, thiscall on the car's record, its frontend key at +4): an add-on
+// whose make the game has no byte for (FNF) is answered its own name, as the PC loader
+// registering the make would; an empty name drew GENERIC_LOGO_256 and a borrowed make its shield
+X86_EXTERN_FUNC(__imp__sub_00134250);
+X86_FUNC(sub_00134250) {
+    uint32_t entry = ctx.ecx;
+    if (entry && mem::IsCommitted(entry + 8)) {
+        uint32_t key = kernel::R32(entry + 4);
+        for (const Car& car : Cars()) {
+            if (car.frontend != key || car.make.empty()) continue;
+            static std::map<uint32_t, uint32_t> made;
+            uint32_t& ptr = made[key];
+            if (!ptr) {
+                ptr = mem::AllocSystem(uint32_t(car.make.size()) + 1);
+                std::memcpy(kernel::HostPtr(ptr), car.make.c_str(), car.make.size() + 1);
+                LOGR("make: addon %08x dijawab %s", key, car.make.c_str());
+            }
+            ctx.eax = ptr;
+            ctx.esp += 4;
+            return;
+        }
+    }
+    __imp__sub_00134250(ctx, base);
 }
 
 uint32_t ListedHandle(uint32_t table, uint32_t handle);
