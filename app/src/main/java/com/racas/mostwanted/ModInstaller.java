@@ -31,7 +31,7 @@ import java.util.function.Consumer;
 final class ModInstaller {
     private static final String ZDIR = "NFS/ZDIR.BIN", LIST = "cars.txt", TYPES = "car_types.txt", REMOVED = "cars_removed.txt";
     private static final String GARAGE = "garage", INFO = "info.txt", GEOMETRY = "geometry.bin", TEXTURES = "textures.bin";
-    private static final String SCRIPT = "script.nfsms", LOGO = "logo.dxt", COLLISION = "collision.bin";
+    private static final String SCRIPT = "script.nfsms", LOGO = "logo.dxt", MAKE_LOGO = "make_logo.dxt", COLLISION = "collision.bin";
 
     private ModInstaller() {}
 
@@ -85,7 +85,10 @@ final class ModInstaller {
                 k.textures = new File(d, TEXTURES);
                 File script = new File(d, SCRIPT), logo = new File(d, LOGO), collision = new File(d, COLLISION);
                 if (script.exists()) k.script = Files.readAllBytes(script.toPath());
-                if (logo.exists()) k.logo = Files.readAllBytes(logo.toPath()); if (collision.exists()) k.collision = Files.readAllBytes(collision.toPath());
+                if (logo.exists()) k.logo = Files.readAllBytes(logo.toPath());
+                File makeLogo = new File(d, MAKE_LOGO);
+                if (l.size() > 8) { k.makeLogoWidth = Integer.parseInt(l.get(6)); k.makeLogoHeight = Integer.parseInt(l.get(7)); k.makeLogoFormat = Integer.parseInt(l.get(8)); }
+                if (makeLogo.exists()) k.makeLogo = Files.readAllBytes(makeLogo.toPath()); if (collision.exists()) k.collision = Files.readAllBytes(collision.toPath());
                 if (k.geometry.exists() && k.textures.exists()) out.add(k);
             } catch (IOException | RuntimeException e) {
                 // half written: it is not a car, and the next install of it writes it again
@@ -207,13 +210,15 @@ final class ModInstaller {
         new File(dir, SCRIPT).delete();
         new File(dir, COLLISION).delete();
         new File(dir, LOGO).delete();
+        new File(dir, MAKE_LOGO).delete();
         write(new File(dir, GEOMETRY), pack.geometry);
         write(new File(dir, TEXTURES), pack.textures);
         if (pack.script != null) write(new File(dir, SCRIPT), pack.script);
         if (pack.logo != null) write(new File(dir, LOGO), pack.logo);
+        if (pack.makeLogo != null) write(new File(dir, MAKE_LOGO), pack.makeLogo);
         if (pack.collision != null) write(new File(dir, COLLISION), pack.collision);
         write(new File(dir, INFO), (pack.car + "\n" + pack.title + "\n" + pack.manufacturer + "\n" + pack.logoWidth + "\n"
-                + pack.logoHeight + "\n" + pack.logoFormat + "\n").getBytes(StandardCharsets.UTF_8));
+                + pack.logoHeight + "\n" + pack.logoFormat + "\n" + pack.makeLogoWidth + "\n" + pack.makeLogoHeight + "\n" + pack.makeLogoFormat + "\n").getBytes(StandardCharsets.UTF_8));
     }
 
     // the car select's name for a car with no SECONDARY_LOGO: a texture no pack has draws as "temp350"
@@ -236,7 +241,7 @@ final class ModInstaller {
 
     // what the garage's cars were last built with. A converter fix that kept cars need too bumps it (2: reflection flags by
     // shader, fitGeometry), and the Mods Loader offers to build them again once
-    static final int BUILD = 2;
+    static final int BUILD = 3;
     private static final String BUILT = ".built";
 
     static boolean outdated() {

@@ -37,7 +37,7 @@ constexpr uint32_t kCarTypes = 0x4D5800, kStockTypes = 84, kTypeSize = 0xD0, kTy
 
 constexpr uint32_t kTemplateTexture = 0xF37AF144;  // OPTIONS_ICON_AUDIO, a TextureInfo the front end always has
 
-struct Car { uint32_t vehicle, frontend, name_texture, width, height, format; std::string make; };
+struct Car { uint32_t vehicle, frontend, name_texture, width, height, format; std::string make; uint32_t make_texture = 0, make_width = 0, make_height = 0, make_format = 0; };
 
 const std::vector<Car>& Cars() {
     static const std::vector<Car> cars = [] {
@@ -55,12 +55,13 @@ const std::vector<Car>& Cars() {
             if (std::sscanf(line.c_str(), "%x %x %x %x %u %u %u %n", &vehicle, &frontend, &hash, &texture, &width, &height,
                             &format, &name) < 7 || !name)
                 continue;
-            std::string rest = line.substr(name), title = rest, make;
+            std::string rest = line.substr(name), title = rest, make; uint32_t make_texture = 0, make_width = 0, make_height = 0, make_format = 0;
             if (size_t tab = rest.find('\t'); tab != std::string::npos) {
                 title = rest.substr(0, tab);
-                make = rest.substr(tab + 1);
+                std::string tail = rest.substr(tab + 1);
+                if (size_t tab2 = tail.find('\t'); tab2 != std::string::npos) { make = tail.substr(0, tab2); std::sscanf(tail.c_str() + tab2 + 1, "%x %u %u %u", &make_texture, &make_width, &make_height, &make_format); } else make = tail;
             }
-            out.push_back({vehicle, frontend, texture, width, height, format, make});
+            out.push_back({vehicle, frontend, texture, width, height, format, make, make_texture, make_width, make_height, make_format});
             SetOwnString(hash, title);
         }
         return out;
@@ -119,7 +120,9 @@ const std::vector<uint32_t>& RemovedCars() {
 uint32_t ModCarTexture(X86Context& ctx, uint32_t hash) {
     static std::map<uint32_t, uint32_t> made;
     for (const Car& car : Cars()) {
-        if (!car.name_texture || car.name_texture != hash) continue;
+        if (car.name_texture != hash && car.make_texture != hash) continue;
+        bool is_make = car.make_texture == hash && car.name_texture != hash;
+        uint32_t tw = is_make ? car.make_width : car.width, th = is_make ? car.make_height : car.height, tf = is_make ? car.make_format : car.format;
         if (uint32_t info = made[hash]) return info;
         constexpr uint32_t kInfoBytes = 0x80, kPlatBytes = 0x40, kD3D = 0x10, kInfoHash = 0x24, kInfoSize = 0x40;
         std::vector<uint8_t> pixels;
@@ -136,7 +139,7 @@ uint32_t ModCarTexture(X86Context& ctx, uint32_t hash) {
         std::memcpy(kernel::HostPtr(plat), kernel::HostPtr(kernel::R32(tmpl)), kPlatBytes);
         kernel::W32(info, plat);
         kernel::W32(info + kInfoHash, hash);
-        kernel::W32(info + kInfoSize, car.width | car.height << 16);
+        kernel::W32(info + kInfoSize, tw | th << 16);
         uint32_t data = mem::AllocContiguous(uint32_t(pixels.size()), 0, 0xFFFFFFFF, 0x1000);
         std::memcpy(kernel::HostPtr(data), pixels.data(), pixels.size());
         auto log2 = [](uint32_t v) {
@@ -147,8 +150,8 @@ uint32_t ModCarTexture(X86Context& ctx, uint32_t hash) {
         uint32_t d3d = plat + kD3D;
         kernel::W32(d3d + 4, mem::PhysicalFromVirtual(data));
         kernel::W32(d3d + 8, 0);
-        kernel::W32(d3d + 12, (kernel::R32(d3d + 12) & 0xFF) | car.format << 8 | 1u << 16 | log2(car.width) << 20 |
-                                  log2(car.height) << 24);
+        kernel::W32(d3d + 12, (kernel::R32(d3d + 12) & 0xFF) | tf << 8 | 1u << 16 | log2(tw) << 20 |
+                                  log2(th) << 24);
         kernel::W32(d3d + 16, 0);
         made[hash] = info;
         LOGR("tex: jadi %08x info %08x", hash, info);

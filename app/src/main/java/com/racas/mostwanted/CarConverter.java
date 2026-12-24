@@ -67,16 +67,16 @@ final class CarConverter {
     // one car, converted; its big files are on the storage once kept
     static final class Package {
         String car, title, manufacturer;
-        byte[] geometry, textures, script, logo, collision;  // script and logo may be null
-        int logoWidth, logoHeight, logoFormat;
+        byte[] geometry, textures, script, logo, collision, makeLogo;  // script and logo may be null
+        int logoWidth, logoHeight, logoFormat, makeLogoWidth, makeLogoHeight, makeLogoFormat;
     }
 
     // a kept car for build: its two big files by path
     static final class Kept {
         String car, title, manufacturer;
         File geometry, textures;
-        byte[] script, logo, collision;
-        int logoWidth, logoHeight, logoFormat;
+        byte[] script, logo, collision, makeLogo;
+        int logoWidth, logoHeight, logoFormat, makeLogoWidth, makeLogoHeight, makeLogoFormat;
     }
 
     static final class Built {
@@ -86,7 +86,7 @@ final class CarConverter {
 
     private static final Pattern WANTED = Pattern.compile(
             "(.*/)?([^/]+/(geometry|textures)\\.bin|[^/]*cartypeinfo[^/]*"
-            + "|[^/]*secondary_logo[^/]*)");
+            + "|[^/]*secondary_logo[^/]*|[^/]*manufacturer[^/]*)");
 
     // an archive's files worth keeping for convert, its paths with / in them
     static boolean wanted(String path) {
@@ -2825,6 +2825,18 @@ final class CarConverter {
                 }
             }
         }
+        String mlogo = findFile(mod, "[^/]*manufacturer[^/]*");
+        if (mlogo != null) {
+            byte[] dds = mod.get(mlogo);
+            if (dds.length >= 128) {
+                String fmt = latin(dds, 84, 4);
+                int lh = i32(dds, 12), lw = i32(dds, 16);
+                if (xboxFormat(fmt) >= 0) {
+                    pack.makeLogo = sub(dds, 128, 128 + ((lw + 3) / 4) * ((lh + 3) / 4) * blockSize(fmt));
+                    pack.makeLogoWidth = lw; pack.makeLogoHeight = lh; pack.makeLogoFormat = xboxFormat(fmt);
+                }
+            }
+        }
         return pack;
     }
 
@@ -2961,8 +2973,14 @@ final class CarConverter {
                     built.files.put(logoFile(k.car), k.logo);
                     logoInfo = String.format("%08x %d %d %d", bhash("SECONDARY_LOGO_" + k.car), k.logoWidth, k.logoHeight, k.logoFormat);
                 }
+                String makeLogoInfo = "0 0 0 0";
+                if (k.makeLogo != null) {
+                    built.files.put(String.format("name_%08x.dxt", bhash("CARSELECT_MANUFACTURER_" + make)), k.makeLogo);
+                    makeLogoInfo = String.format("%08x %d %d %d", bhash("CARSELECT_MANUFACTURER_" + make), k.makeLogoWidth, k.makeLogoHeight, k.makeLogoFormat);
+                }
+                log.accept("diag " + k.car + ": make logo " + makeLogoInfo);
                 list.append(String.format("%08x %08x %08x %s %s\n", attribKey(node), attribKey(node),
-                        bhash("CARNAME_" + make + "_" + k.car), logoInfo, k.title + "\t" + make));
+                        bhash("CARNAME_" + make + "_" + k.car), logoInfo, k.title + "\t" + make + "\t" + makeLogoInfo));
                 log.accept("diag " + k.car + ": manufacturer=" + k.manufacturer + " make=" + make + " name=CARNAME_" + make + "_" + k.car
                         + " logo=" + (k.logo == null ? "NONE" : logoFile(k.car) + " " + k.logoWidth + "x" + k.logoHeight + " fmt=" + k.logoFormat + " bytes=" + k.logo.length));
                 logWheels(v, node, k, log);
