@@ -1839,6 +1839,36 @@ final class CarConverter {
         return out;
     }
 
+    // a texture the installer puts in GLOBAL (a wing's carbon) is in no pack of the car's: it goes in the car's own
+    private static void addGlobalTextures(Map<String, byte[]> mod, List<Texture> tex, Consumer<String> log) {
+        Pattern p = Pattern.compile("(?i)add_or_replace_texture\\s+\\S*GLOBAL\\S*\\s+\\S+\\s+\\S+\\s+(\\w+)\\s+\\w+\\s+\"([^\"]+)\"");
+        for (byte[] body : mod.values()) {
+            if (body.length > 512 * 1024) continue;
+            Matcher m = p.matcher(latin(body, 0, body.length));
+            while (m.find()) {
+                String name = m.group(1), asset = m.group(2).replace('\\', '/');
+                int hash = bhash(name);
+                boolean have = false;
+                for (Texture t : tex) if (t.hash == hash) have = true;
+                if (have) continue;
+                byte[] dds = null;
+                for (Map.Entry<String, byte[]> e : mod.entrySet())
+                    if (e.getKey().equalsIgnoreCase(asset) || e.getKey().toLowerCase(Locale.ROOT).endsWith("/" + asset.toLowerCase(Locale.ROOT))) dds = e.getValue();
+                if (dds == null || dds.length < 128 || !latin(dds, 0, 4).equals("DDS ")) continue;
+                Texture t = new Texture();
+                t.hash = hash; t.name = name;
+                t.h = i32(dds, 12); t.w = i32(dds, 16);
+                t.fmt = latin(dds, 84, 4);
+                if (xboxFormat(t.fmt) < 0 || t.w <= 0 || t.h <= 0) continue;
+                int n = ((t.w + 3) / 4) * ((t.h + 3) / 4) * blockSize(t.fmt);
+                if (128 + n > dds.length) continue;
+                t.px = Arrays.copyOfRange(dds, 128, 128 + n);
+                tex.add(t);
+                log.accept("textures: global " + name + " into the car's pack");
+            }
+        }
+    }
+
     private static void shrinkTextures(List<Texture> tex, int limit, Consumer<String> log) {
         long before = total(tex);
         while (total(tex) > limit) {
@@ -2773,7 +2803,7 @@ final class CarConverter {
         fillWheelLods(solids, log);
         pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
 
-        List<Texture> tex = readModTextures(mt);
+        List<Texture> tex = readModTextures(mt); addGlobalTextures(mod, tex, log);
         shrinkTextures(tex, maxTexturesKb * 1024, log);
         pack.textures = buildTextures(tex, disc.load("CARS\\GALLARDO\\TEXTURES.BIN"), car);
 
