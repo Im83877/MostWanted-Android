@@ -2856,6 +2856,31 @@ final class CarConverter {
         return String.format("name_%08x.dxt", bhash("SECONDARY_LOGO_" + car));
     }
 
+    // diagnosis in install.log: the final solids, the tires' extents and the wheel places the car ends up with
+    private static void logWheels(Vault v, String node, Kept k, Consumer<String> log) throws IOException {
+        List<String> names = new ArrayList<>();
+        for (Solid s : readBuiltSolids(Files.readAllBytes(k.geometry.toPath()))) {
+            names.add(s.name);
+            if (!s.name.contains("TIRE")) continue;
+            float[] lo = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, hi = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+            for (double[] t : solidTriangles(s))
+                for (int i = 0; i < 9; i++) {
+                    lo[i % 3] = Math.min(lo[i % 3], (float) t[i]);
+                    hi[i % 3] = Math.max(hi[i % 3], (float) t[i]);
+                }
+            log.accept(String.format(Locale.ROOT, "diag tire %s %08x v%d t%d g%d x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f",
+                    s.name, s.hash, s.verts, s.tris, s.ngroups, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]));
+        }
+        Collections.sort(names);
+        log.accept("diag solids " + k.car + " (" + names.size() + "): " + String.join(" ", names));
+        for (int i = 0; i < 4; i++) {
+            int at = v.fieldPlace("ecar", node, "TireOffsets", i).bin;
+            if (at < 0) log.accept("diag wheel " + i + ": not in this node");
+            else log.accept(String.format(Locale.ROOT, "diag wheel %d: x %.3f y %.3f z %.3f radius %.3f",
+                    i, f32(v.bin.a, at), f32(v.bin.a, at + 4), f32(v.bin.a, at + 8), f32(v.bin.a, at + 12)));
+        }
+    }
+
     // all the kept cars as the game's files. The archive goes straight to dir, as NFS_ZZDATAn.BIN: it may be large
     static Built build(Disc disc, List<Kept> kept, File dir, Consumer<String> log) throws Failure, IOException {
         Built built = new Built();
@@ -2915,6 +2940,9 @@ final class CarConverter {
                 }
                 list.append(String.format("%08x %08x %08x %s %s\n", attribKey(node), attribKey(node),
                         bhash("CARNAME_" + make + "_" + k.car), logoInfo, k.title));
+                log.accept("diag " + k.car + ": manufacturer=" + k.manufacturer + " make=" + make + " name=CARNAME_" + make + "_" + k.car
+                        + " logo=" + (k.logo == null ? "NONE" : logoFile(k.car) + " " + k.logoWidth + "x" + k.logoHeight + " fmt=" + k.logoFormat + " bytes=" + k.logo.length));
+                logWheels(v, node, k, log);
             }
             byte[] attributes = v.write();
             Map<Integer, byte[]> memoryFiles = new HashMap<>();
