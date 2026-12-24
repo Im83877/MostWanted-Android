@@ -115,8 +115,6 @@ const std::vector<uint32_t>& RemovedCars() {
 // GetTextureInfo's question, on the game thread: our TextureInfo for the name texture's hash, else 0
 uint32_t ModCarTexture(X86Context& ctx, uint32_t hash) {
     static std::map<uint32_t, uint32_t> made;
-    static std::map<uint32_t, int> seen;
-    if (!seen[hash]++) LOGR("tex: diminta %08x", hash);
     for (const Car& car : Cars()) {
         if (!car.name_texture || car.name_texture != hash) continue;
         if (uint32_t info = made[hash]) return info;

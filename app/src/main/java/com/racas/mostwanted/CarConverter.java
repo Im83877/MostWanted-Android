@@ -2260,10 +2260,12 @@ final class CarConverter {
         String setMake(String node, String manufacturer) {
             int at = allFix(colls.get(pair(attribKey("frontend"), attribKey(node))) + 0x1C)[3] + MAKE_OFFSET;
             int make = makeIndex(manufacturer);
-            if (make < 0 || make >= MAKES.length) make = 0;
+            // an unknown make (a mod's own, FNF) must not be 0: the game reads an empty make name
+            // (0x140D40) and draws GENERIC_LOGO_256, temp350, never asking for SECONDARY_LOGO_<car>.
+            // The donor Gallardo's make opens that path; the car's own name texture answers it
+            if (make <= 0 || make >= MAKES.length) make = 15;
             bin.a[at] = (byte) make;
-            return make > 0 ? MAKES[make]
-                : manufacturer.toUpperCase().replace(' ', '_');
+            return MAKES[make];
         }
 
         // the wheels' places in a car's own copy of the Gallardo's; z stays, and each y keeps its side
