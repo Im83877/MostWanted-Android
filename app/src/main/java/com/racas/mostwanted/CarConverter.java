@@ -2856,6 +2856,24 @@ final class CarConverter {
         return String.format("name_%08x.dxt", bhash("SECONDARY_LOGO_" + car));
     }
 
+    // meters added to every measured wheel's y, outward if positive: tuned on the phone without building the app again
+    private static double wheelYExtra(Consumer<String> log) {
+        File f = new File("/sdcard/MostWanted/wheel_y.txt");
+        if (!f.isFile()) return 0;
+        try {
+            double x = Double.parseDouble(new String(Files.readAllBytes(f.toPath())).trim());
+            if (!(Math.abs(x) <= 0.15)) {
+                log.accept("diag wheel_y.txt ignored, not within 0.15: " + x);
+                return 0;
+            }
+            log.accept("diag wheel_y.txt: " + x);
+            return x;
+        } catch (IOException | NumberFormatException e) {
+            log.accept("diag wheel_y.txt unreadable: " + e.getMessage());
+            return 0;
+        }
+    }
+
     // diagnosis in install.log: the final solids, the tires' extents and the wheel places the car ends up with
     private static void logWheels(Vault v, String node, Kept k, Consumer<String> log) throws IOException {
         List<String> names = new ArrayList<>();
@@ -2919,6 +2937,9 @@ final class CarConverter {
                     v.cloneNode("ecar", "gallardo", node, null);
                     WheelPlaces w = measureWheels(readBuiltSolids(Files.readAllBytes(k.geometry.toPath())));
                     if (w != null) {
+                        double extra = wheelYExtra(log);
+                        w.frontY += extra;
+                        w.rearY += extra;
                         v.setWheels(node, w);
                         log.accept(String.format(Locale.ROOT, "%s: wheels at x %.3f, %.3f, y %.3f, %.3f, radius %.3f", k.car, w.frontX, w.rearX, w.frontY, w.rearY, w.radius));
                     }
