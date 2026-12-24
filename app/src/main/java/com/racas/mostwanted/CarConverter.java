@@ -1840,7 +1840,7 @@ final class CarConverter {
     }
 
     // a texture the installer puts in GLOBAL (a wing's carbon) is in no pack of the car's: it goes in the car's own
-    private static void addGlobalTextures(Map<String, byte[]> mod, List<Texture> tex, Consumer<String> log) {
+    private static void addGlobalTextures(Map<String, byte[]> mod, List<Texture> tex, List<Solid> solids, String car, Consumer<String> log) {
         Pattern p = Pattern.compile("(?i)add_or_replace_texture\\s+\\S*GLOBAL\\S*\\s+\\S+\\s+\\S+\\s+(\\w+)\\s+\\w+\\s+\"([^\"]+)\"");
         for (byte[] body : mod.values()) {
             if (body.length > 512 * 1024) continue;
@@ -1855,14 +1855,26 @@ final class CarConverter {
                 for (Map.Entry<String, byte[]> e : mod.entrySet())
                     if (e.getKey().equalsIgnoreCase(asset) || e.getKey().toLowerCase(Locale.ROOT).endsWith("/" + asset.toLowerCase(Locale.ROOT))) dds = e.getValue();
                 if (dds == null || dds.length < 128 || !latin(dds, 0, 4).equals("DDS ")) continue;
+                String newName = car + "_" + name;
+                int newHash = bhash(newName);
+                for (Solid so : solids)
+                    for (int i = 0; i + 8 <= so.tex.length; i += 8)
+                        if (i32(so.tex, i) == hash) put32(so.tex, i, newHash);
                 Texture t = new Texture();
-                t.hash = hash; t.name = name;
+                t.hash = newHash; t.name = newName;
                 t.h = i32(dds, 12); t.w = i32(dds, 16);
                 t.fmt = latin(dds, 84, 4);
                 if (xboxFormat(t.fmt) < 0 || t.w <= 0 || t.h <= 0) continue;
                 int n = ((t.w + 3) / 4) * ((t.h + 3) / 4) * blockSize(t.fmt);
                 if (128 + n > dds.length) continue;
                 t.px = Arrays.copyOfRange(dds, 128, 128 + n);
+                if (blockSize(t.fmt) == 8)
+                    for (int i = 0; i + 8 <= t.px.length; i += 8)
+                        for (int j = 0; j < 2; j++) {
+                            int c = u16(t.px, i + j * 2);
+                            int r = Math.min(31, ((c >> 11) & 31) * 3), g = Math.min(63, ((c >> 5) & 63) * 3), b = Math.min(31, (c & 31) * 3);
+                            put16(t.px, i + j * 2, (r << 11) | (g << 5) | b);
+                        }
                 tex.add(t);
                 log.accept("textures: global " + name + " into the car's pack");
             }
@@ -2801,9 +2813,9 @@ final class CarConverter {
         reduceLods(solids, log);
         mergeAttachments(solids, log);
         fillWheelLods(solids, log);
-        pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
+        List<Texture> tex = readModTextures(mt); addGlobalTextures(mod, tex, solids, car, log);
 
-        List<Texture> tex = readModTextures(mt); addGlobalTextures(mod, tex, log);
+        pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
         shrinkTextures(tex, maxTexturesKb * 1024, log);
         pack.textures = buildTextures(tex, disc.load("CARS\\GALLARDO\\TEXTURES.BIN"), car);
 
