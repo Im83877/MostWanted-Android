@@ -932,6 +932,22 @@ final class CarConverter {
         return moved;
     }
 
+
+    // a mod's brake lens often carries a generic texture and paint shader; the game only swaps and glares
+    // a lens whose texture is BRAKELIGHT_LEFT/RIGHT with the BRAKELIGHT shader
+    private static boolean fixBrakeLights(List<Solid> solids) {
+        boolean changed = false;
+        for (Solid x : solids) {
+            if (!x.name.contains("BRAKELIGHT_") || x.name.contains("GLASS")) continue;
+            int want = x.name.contains("LEFT") ? 0xD947F346 : 0x02B52399;
+            for (int i = 0; i + 4 <= x.tex.length; i += 8)
+                if (i32(x.tex, i) == 0x7DE104AB) { put32(x.tex, i, want); changed = true; }
+            for (int i = 0; i + 4 <= x.sha.length; i += 8)
+                if (i32(x.sha, i) == 0x2A05578) { put32(x.sha, i, 0x5BC3A3C); changed = true; }
+        }
+        return changed;
+    }
+
     // a body and an attachment over a solid's 16 bit vertex count together: both thinned by as much till they fit. Left
     // out, the attachment stayed in its slot, which never draws, and the car lost its panels
     private static boolean fitMerge(Solid body, Solid part) {
@@ -1249,6 +1265,7 @@ final class CarConverter {
             if (s.groups == null || s.ib == null || s.vb.size() != s.ngroups || s.groups.length != s.ngroups * 96) return;
         boolean merged = mergeAttachments(solids, log);
         merged |= moveMarkersToBase(solids);
+        merged |= fixBrakeLights(solids);
         if (!merged && geometry.length() <= MAX_GEOMETRY + (64L << 10)) return;
         reduceLods(solids, log);
         for (Solid tq : solids) if (tq.name.contains("TIRE")) log.accept("tire " + tq.name + " " + String.format("%08x", tq.hash) + " v" + tq.verts + " t" + tq.tris + " g" + tq.ngroups);
@@ -2942,6 +2959,7 @@ final class CarConverter {
         reduceLods(solids, log);
         mergeAttachments(solids, log);
         moveMarkersToBase(solids);
+        fixBrakeLights(solids);
         fillWheelLods(solids, log);
         List<Texture> tex = readModTextures(mt); addGlobalTextures(mod, tex, solids, car, log);
 
