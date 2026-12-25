@@ -254,6 +254,7 @@ final class CarConverter {
 
     // Attrib::StringToKey, Jenkins' lookup2 from 0xABCDEF00 (0x047520)
     static int attribKey(String s) {
+        if (s.startsWith("0x") || s.startsWith("0X")) return (int) Long.parseLong(s.substring(2), 16);
         byte[] k = latin(s);
         int a = 0x9E3779B9, b = 0x9E3779B9, c = 0xABCDEF00, i = 0;
         for (; k.length - i >= 12; i += 12) {
@@ -2335,6 +2336,7 @@ final class CarConverter {
             int at = 0;
             byte[] raw;
             if (member != null) {
+                if (member.equals("Class") && !classes.containsKey(attribKey(text))) return "unknown class " + text;
                 Integer m = MEMBERS.get(member);
                 if (m == null) return "unknown member " + member;
                 at = m;
@@ -2508,7 +2510,10 @@ final class CarConverter {
         for (String line : latin(script, 0, script.length).split("\n")) {
             String t = line.trim();
             if (t.isEmpty()) continue;
-            String[] w = t.split("\\s+");
+            java.util.List<String> toks = new ArrayList<>();
+                Matcher tm = Pattern.compile("\"([^\"]*)\"|\S+").matcher(t);
+                while (tm.find()) toks.add(tm.group(1) != null ? tm.group(1) : tm.group());
+                String[] w = toks.toArray(new String[0]);
             String op = w[0], cls = w.length > 1 ? w[1] : "";
             Vault v = cls.equals("frontend") ? fe : main;
             if (op.equals("add_node") && w.length >= 4) {
