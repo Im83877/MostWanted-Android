@@ -86,7 +86,7 @@ final class CarConverter {
 
     private static final Pattern WANTED = Pattern.compile(
             "(.*/)?([^/]+/(geometry|textures)\\.bin|[^/]*cartypeinfo[^/]*"
-            + "|[^/]*secondary_logo[^/]*|[^/]*manufacturer[^/]*)");
+            + "|[^/]*secondary_logo[^/]*|[^/]*manufacturer[^/]*|[^/]*\.nfsms)");
 
     // an archive's files worth keeping for convert, its paths with / in them
     static boolean wanted(String path) {
@@ -931,7 +931,7 @@ final class CarConverter {
         List<Solid> add = new ArrayList<>();
         for (Solid s : solids) {
             if (!s.name.endsWith("_B")) continue;
-            if (!s.name.contains("TIRE")) continue;
+            if (!s.name.contains("TIRE") && !s.name.contains("WHEEL") && !s.name.contains("BRAKE")) continue;
             for (char lod : "ACDE".toCharArray()) {
                 String name = s.name.substring(0, s.name.length() - 1) + lod;
                 if (have.contains(name)) continue;
@@ -2796,6 +2796,7 @@ final class CarConverter {
             for (String k : scripts)
                 if (k.substring(k.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT).contains("install")) { chosen = k; break; }
         if (chosen == null && scripts.size() == 1) chosen = scripts.get(0);
+        if (chosen == null) for (String k : mod.keySet()) if (k.substring(k.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT).contains("install_attributes")) return k;
         if (chosen == null) return null;
         // installer wrapper: "script Assets\Install_Attributes" points at the real script
         byte[] body = mod.get(chosen);
