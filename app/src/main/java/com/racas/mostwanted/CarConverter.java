@@ -2354,7 +2354,15 @@ final class CarConverter {
                 }
             } else {
                 String type = typeNames.get(p.def[0]);
-                if (type != null && (type.contains("Text") || type.contains("Char"))) {
+                if (type != null && type.contains("StringKey")) {
+                    if (p.bin < 0) return "stringkey inline";
+                    long k = stringKey64(text);
+                    put32(bin.a, p.bin, (int) k);
+                    put32(bin.a, p.bin + 4, (int) (k >>> 32));
+                    put32(bin.a, p.bin + 8, attribKey(text));
+                    setText(p.bin + 12, text);
+                    return null;
+                } else if (type != null && (type.contains("Text") || type.contains("Char"))) {
                     if (p.def[2] > 4) {
                         raw = new byte[p.def[2]];
                         byte[] tb = latin(text);
