@@ -912,12 +912,23 @@ final class CarConverter {
         Solid base = null;
         for (Solid x : solids) if (x.name.endsWith("_BASE_B") && !x.name.contains("STYLE")) base = x;
         if (base == null) return false;
-        boolean moved = false;
+        Buf all = new Buf();
+        boolean moved = base.mark.size() > 1;
         for (Solid x : solids) {
-            if (x == base || x.name.contains("TIRE") || x.name.contains("WHEEL")) continue;
-            for (byte[] m : x.mark) if (!base.mark.contains(m)) { base.mark.add(m); moved = true; }
+            if (x.name.contains("TIRE") || x.name.contains("WHEEL")) continue;
+            for (byte[] m : x.mark) {
+                int o = 0;
+                while (o + 4 <= m.length && m[o] == 0x11 && m[o + 1] == 0x11 && m[o + 2] == 0x11 && m[o + 3] == 0x11) o += 4;
+                for (; o + 80 <= m.length; o += 80) {
+                    boolean dup = false;
+                    for (int i = 0; i + 80 <= all.n; i += 80) if (java.util.Arrays.equals(all.a, i, i + 80, m, o, o + 80)) dup = true;
+                    if (!dup) all.add(m, o, 80);
+                }
+            }
+            if (x != base && !x.mark.isEmpty()) moved = true;
             x.mark.clear();
         }
+        if (all.n > 0) base.mark.add(all.bytes());
         return moved;
     }
 
