@@ -46,6 +46,9 @@ void AutoDriverFrame(X86Context& ctx) {
         LOGR("racer %u: %x %x %x %x %x %x %x %x", i,
              kernel::R32(r), kernel::R32(r+4), kernel::R32(r+8), kernel::R32(r+0xc),
              kernel::R32(r+0x10), kernel::R32(r+0x14), kernel::R32(r+0x18), kernel::R32(r+0x1c));
+        LOGR("racer %u+: %x %x %x %x %x %x %x %x", i,
+             kernel::R32(r+0x20), kernel::R32(r+0x24), kernel::R32(r+0x28), kernel::R32(r+0x2c),
+             kernel::R32(r+0x30), kernel::R32(r+0x34), kernel::R32(r+0x38), kernel::R32(r+0x3c));
       }
     }
     if (arr && n > 1 && n < 64) {
