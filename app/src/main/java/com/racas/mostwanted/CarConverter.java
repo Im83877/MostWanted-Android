@@ -51,7 +51,7 @@ final class CarConverter {
     }
     // the parts' car index is a byte, and the game's cars take 99 of them
     static final int MAX_ADDONS = 150;
-    static final int MAX_TEXTURES_KB = 1536;
+    static final int MAX_TEXTURES_KB = 3072;
 
     // what a mod cannot be made into, for the player
     static final class Failure extends Exception {
