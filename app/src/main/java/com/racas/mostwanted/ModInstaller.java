@@ -31,7 +31,7 @@ import java.util.function.Consumer;
 final class ModInstaller {
     private static final String ZDIR = "NFS/ZDIR.BIN", LIST = "cars.txt", TYPES = "car_types.txt", REMOVED = "cars_removed.txt";
     private static final String GARAGE = "garage", INFO = "info.txt", GEOMETRY = "geometry.bin", TEXTURES = "textures.bin";
-    private static final String SCRIPT = "script.nfsms", LOGO = "logo.dxt", MAKE_LOGO = "make_logo.dxt", COLLISION = "collision.bin";
+    private static final String SCRIPT = "script.nfsms", LOGO = "logo.dxt", MAKE_LOGO = "make_logo.dxt", COLLISION = "collision.bin", SOUND = "sound.gin";
 
     private ModInstaller() {}
 
@@ -89,6 +89,8 @@ final class ModInstaller {
                 File makeLogo = new File(d, MAKE_LOGO);
                 if (l.size() > 8) { k.makeLogoWidth = Integer.parseInt(l.get(6)); k.makeLogoHeight = Integer.parseInt(l.get(7)); k.makeLogoFormat = Integer.parseInt(l.get(8)); }
                 if (makeLogo.exists()) k.makeLogo = Files.readAllBytes(makeLogo.toPath()); if (collision.exists()) k.collision = Files.readAllBytes(collision.toPath());
+                File sound = new File(d, SOUND);
+                if (sound.exists() && l.size() > 9 && !l.get(9).isEmpty()) { k.sound = Files.readAllBytes(sound.toPath()); k.soundName = l.get(9); }
                 if (k.geometry.exists() && k.textures.exists()) out.add(k);
             } catch (IOException | RuntimeException e) {
                 // half written: it is not a car, and the next install of it writes it again
@@ -217,8 +219,9 @@ final class ModInstaller {
         if (pack.logo != null) write(new File(dir, LOGO), pack.logo);
         if (pack.makeLogo != null) write(new File(dir, MAKE_LOGO), pack.makeLogo);
         if (pack.collision != null) write(new File(dir, COLLISION), pack.collision);
+        if (pack.sound != null) write(new File(dir, SOUND), pack.sound);
         write(new File(dir, INFO), (pack.car + "\n" + pack.title + "\n" + pack.manufacturer + "\n" + pack.logoWidth + "\n"
-                + pack.logoHeight + "\n" + pack.logoFormat + "\n" + pack.makeLogoWidth + "\n" + pack.makeLogoHeight + "\n" + pack.makeLogoFormat + "\n").getBytes(StandardCharsets.UTF_8));
+                + pack.logoHeight + "\n" + pack.logoFormat + "\n" + pack.makeLogoWidth + "\n" + pack.makeLogoHeight + "\n" + pack.makeLogoFormat + "\n" + (pack.soundName == null ? "" : pack.soundName) + "\n").getBytes(StandardCharsets.UTF_8));
     }
 
     // the car select's name for a car with no SECONDARY_LOGO: a texture no pack has draws as "temp350"

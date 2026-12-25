@@ -67,7 +67,8 @@ final class CarConverter {
     // one car, converted; its big files are on the storage once kept
     static final class Package {
         String car, title, manufacturer;
-        byte[] geometry, textures, script, logo, collision, makeLogo;  // script and logo may be null
+        byte[] geometry, textures, script, logo, collision, makeLogo, sound;
+        String soundName;  // script and logo may be null
         int logoWidth, logoHeight, logoFormat, makeLogoWidth, makeLogoHeight, makeLogoFormat;
     }
 
@@ -75,7 +76,8 @@ final class CarConverter {
     static final class Kept {
         String car, title, manufacturer;
         File geometry, textures;
-        byte[] script, logo, collision, makeLogo;
+        byte[] script, logo, collision, makeLogo, sound;
+        String soundName;
         int logoWidth, logoHeight, logoFormat, makeLogoWidth, makeLogoHeight, makeLogoFormat;
     }
 
@@ -2337,12 +2339,23 @@ final class CarConverter {
             byte[] raw;
             if (member != null) {
                 if (member.equals("Class") && !classes.containsKey(attribKey(text))) return "unknown class " + text;
-                Integer m = MEMBERS.get(member);
-                if (m == null) return "unknown member " + member;
-                at = m;
-                raw = member.equals("Collection") || member.equals("Class") ? ints(attribKey(text)) : member.equals("Level") ? ints(Integer.parseInt(text)) : packFloat(text);
+                Matcher mm = Pattern.compile("M\\[(\\d+),(\\d+)\\]").matcher(member);
+                if (mm.matches()) {
+                    at = ((Integer.parseInt(mm.group(1)) - 1) * 4 + Integer.parseInt(mm.group(2)) - 1) * 4;
+                    raw = packFloat(text);
+                } else {
+                    Integer m = MEMBERS.get(member);
+                    if (m == null) return "unknown member " + member;
+                    at = m;
+                    raw = member.equals("Collection") || member.equals("Class") ? ints(attribKey(text)) : member.equals("Level") ? ints(Integer.parseInt(text)) : packFloat(text);
+                }
             } else {
                 String type = typeNames.get(p.def[0]);
+                if (type != null && type.contains("Text")) {
+                    if (p.bin < 0) return "text inline";
+                    setText(p.bin, text);
+                    return null;
+                }
                 raw = packScalar(text, type == null ? "" : type, p.def[2]);
             }
             if (raw == null) return "value " + text;
@@ -2485,7 +2498,7 @@ final class CarConverter {
                 return new byte[] {(byte) (t.equals("true") || t.equals("1") ? 1 : 0)};
             }
             String t = text.toLowerCase(Locale.ROOT);
-            if (type.contains("Int") || type.contains("Enum") || t.startsWith("0x")) {
+            if (type.contains("Int") || type.contains("Enum") || t.startsWith("0x") || t.matches("-?[0-9]+")) {
                 boolean neg = t.startsWith("-");
                 String digits = neg ? t.substring(1) : t;
                 BigInteger v = digits.startsWith("0x") ? new BigInteger(digits.substring(2), 16) : new BigInteger(digits);
@@ -2899,6 +2912,15 @@ final class CarConverter {
         }
         String script = findScript(mod, car);
         if (script != null) pack.script = mod.get(script);
+        for (String k : mod.keySet()) {
+            String lk = k.toLowerCase(Locale.ROOT);
+            if ((lk.contains("sound_") && lk.endsWith("_acl")) || lk.endsWith(".gin")) pack.sound = mod.get(k);
+        }
+        if (pack.sound != null && pack.script != null) {
+            Matcher gm = Pattern.compile("Filename_GinsuAccel\\s+(\\S+)").matcher(latin(pack.script, 0, pack.script.length));
+            while (gm.find()) pack.soundName = gm.group(1);
+            log.accept("sound: " + pack.soundName + " " + pack.sound.length + " bytes");
+        }
         for (String k : mod.keySet()) if (k.toLowerCase(Locale.ROOT).endsWith("_collisions")) pack.collision = mod.get(k);
         pack.title = titleCase(car);
         // the name from the strings an installer adds: english.end's first, then any other .end (a repack's own script).
@@ -3044,6 +3066,8 @@ final class CarConverter {
             }
             files.put("CARS\\" + k.car + "\\GEOMETRY.BIN", k.geometry);
             files.put("CARS\\" + k.car + "\\TEXTURES.BIN", k.textures);
+            if (k.sound != null && k.soundName != null)
+                files.put("SOUND\\ENGINE\\" + k.soundName.toUpperCase(Locale.ROOT), k.sound);
         }
         if (addons.size() > MAX_ADDONS) throw new Failure(Failure.Reason.UNSUPPORTED, "more than " + MAX_ADDONS + " add-on cars");
         if (!addons.isEmpty()) {
