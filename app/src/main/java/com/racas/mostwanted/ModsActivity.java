@@ -303,18 +303,20 @@ public class ModsActivity extends Activity {
     private View credits() {
         LinearLayout box = column();
         box.addView(sectionTitle(R.string.credits), spaced(dp(10)));
-        box.addView(text(getString(R.string.port_credit), 14, TEXT, false), spaced(dp(2)));
-        box.addView(text(getString(R.string.mods_credit_cars), 13, MUTED, false), spaced(dp(12)));
-        LinearLayout links = new LinearLayout(this);
-        links.addView(link(R.string.donate, R.string.donate_url, true));
-        links.addView(link(R.string.github, R.string.github_url, false));
-        links.addView(link(R.string.youtube, R.string.youtube_url, false));
-        box.addView(links, spaced(dp(8)));
-        LinearLayout links2 = new LinearLayout(this);
-        links2.addView(link(R.string.donate_irham, R.string.irham_donate_url, true));
-        links2.addView(link(R.string.github_irham, R.string.irham_github_url, false));
-        links2.addView(link(R.string.facebook, R.string.irham_facebook_url, false));
-        box.addView(links2);
+            box.addView(text(getString(R.string.rangga_credit), 14, TEXT, false), spaced(dp(2)));
+            box.addView(text(getString(R.string.mods_credit_cars), 13, MUTED, false), spaced(dp(12)));
+            LinearLayout links = new LinearLayout(this);
+            links.addView(link(R.string.donate, R.string.donate_url, true));
+            links.addView(link(R.string.github, R.string.github_url, false));
+            links.addView(link(R.string.youtube, R.string.youtube_url, false));
+            box.addView(links, spaced(dp(16)));
+            box.addView(text(getString(R.string.irham_credit), 14, TEXT, false), spaced(dp(2)));
+            box.addView(text(getString(R.string.irham_desc), 13, MUTED, false), spaced(dp(12)));
+            LinearLayout links2 = new LinearLayout(this);
+            links2.addView(link(R.string.donate_irham, R.string.irham_donate_url, true));
+            links2.addView(link(R.string.github_irham, R.string.irham_github_url, false));
+            links2.addView(link(R.string.facebook, R.string.irham_facebook_url, false));
+            box.addView(links2);
         return box;
     }
 

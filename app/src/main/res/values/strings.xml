@@ -9,9 +9,12 @@
     <string name="youtube" translatable="false">YouTube</string>
     <string name="github_url" translatable="false">https://github.com/RanggaCasper</string>
     <string name="youtube_url" translatable="false">https://youtube.com/c/@RanggaCasper</string>
-    <string name="donate_irham">Donate Irham</string>
+    <string name="rangga_credit">Port by Rangga Casper</string>
+    <string name="irham_credit">Modifikasi mod by Bang Irham</string>
+    <string name="irham_desc">ModLoader universal add-on cars, cheat menu, auto driver and fixes for this port.</string>
+    <string name="donate_irham">Donate</string>
     <string name="irham_donate_url">https://sociabuzz.com/modbyirham/tribe</string>
-    <string name="github_irham">GitHub Irham</string>
+    <string name="github_irham">GitHub</string>
     <string name="irham_github_url">https://github.com/Im83877</string>
     <string name="facebook">Facebook</string>
     <string name="irham_facebook_url">https://www.facebook.com/share/1GNsKg2tok/</string>
