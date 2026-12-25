@@ -1851,6 +1851,15 @@ final class CarConverter {
                 boolean have = false;
                 for (Texture t : tex) if (t.hash == hash) have = true;
                 if (have) continue;
+                int tireHash = 0;
+                for (Texture t : tex) if (t.name != null && t.name.endsWith("_TIRE")) tireHash = t.hash;
+                if (tireHash != 0) {
+                    for (Solid so : solids)
+                        for (int i = 0; i + 8 <= so.tex.length; i += 8)
+                            if (i32(so.tex, i) == hash) put32(so.tex, i, tireHash);
+                    log.accept("textures: global " + name + " mapped to tire texture");
+                    continue;
+                }
                 byte[] dds = null;
                 for (Map.Entry<String, byte[]> e : mod.entrySet())
                     if (e.getKey().equalsIgnoreCase(asset) || e.getKey().toLowerCase(Locale.ROOT).endsWith("/" + asset.toLowerCase(Locale.ROOT))) dds = e.getValue();
