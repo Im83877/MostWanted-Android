@@ -50,6 +50,24 @@ void AutoDriverFrame(X86Context& ctx) {
              kernel::R32(r+0x20), kernel::R32(r+0x24), kernel::R32(r+0x28), kernel::R32(r+0x2c),
              kernel::R32(r+0x30), kernel::R32(r+0x34), kernel::R32(r+0x38), kernel::R32(r+0x3c));
       }
+      if (mgr && cnt > 1) {
+        uint32_t base = kernel::R32(0x496744), tc = kernel::R32(0x49674c);
+        uint32_t id0 = kernel::R32(mgr + 0x20), id1 = kernel::R32(mgr + 0x20 + 0x1a0);
+        uint32_t e0 = 0, e1 = 0;
+        for (uint32_t i = 0; base && i < tc && i < 4096; i++) {
+          uint32_t e = base + i * 8, id = kernel::R32(e);
+          if (id == id0) e0 = e;
+          if (id == id1) e1 = e;
+        }
+        LOGR("switch car: table %x n %u id %u/%u entry %x/%x veh %x/%x",
+             base, tc, id0, id1, e0, e1,
+             e0 ? kernel::R32(e0 + 4) : 0, e1 ? kernel::R32(e1 + 4) : 0);
+        if (e0 && e1) {
+          uint32_t v0 = kernel::R32(e0 + 4), v1 = kernel::R32(e1 + 4);
+          kernel::W32(e0 + 4, v1);
+          kernel::W32(e1 + 4, v0);
+        }
+      }
     }
     if (arr && n > 1 && n < 64) {
       uint32_t first = kernel::R32(arr), last = kernel::R32(arr + (n - 1) * 4);
