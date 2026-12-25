@@ -1869,12 +1869,26 @@ final class CarConverter {
                 if (128 + n > dds.length) continue;
                 t.px = Arrays.copyOfRange(dds, 128, 128 + n);
                 if (blockSize(t.fmt) == 8)
-                    for (int i = 0; i + 8 <= t.px.length; i += 8)
+                    for (int i = 0; i + 8 <= t.px.length; i += 8) {
                         for (int j = 0; j < 2; j++) {
                             int c = u16(t.px, i + j * 2);
                             int r = Math.min(31, ((c >> 11) & 31) * 3), g = Math.min(63, ((c >> 5) & 63) * 3), b = Math.min(31, (c & 31) * 3);
                             put16(t.px, i + j * 2, (r << 11) | (g << 5) | b);
                         }
+                        int c0 = u16(t.px, i), c1 = u16(t.px, i + 2);
+                        if (c0 <= c1) {
+                            put16(t.px, i, c1); put16(t.px, i + 2, c0);
+                            for (int j = 4; j < 8; j++) {
+                                int v = t.px[i + j] & 255, w = 0;
+                                for (int k = 0; k < 4; k++) {
+                                    int idx = (v >> (k * 2)) & 3;
+                                    int m = idx == 0 ? 1 : idx == 1 ? 0 : 2;
+                                    w |= m << (k * 2);
+                                }
+                                t.px[i + j] = (byte) w;
+                            }
+                        }
+                    }
                 tex.add(t);
                 log.accept("textures: global " + name + " into the car's pack");
             }
