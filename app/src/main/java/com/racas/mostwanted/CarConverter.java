@@ -86,7 +86,7 @@ final class CarConverter {
 
     private static final Pattern WANTED = Pattern.compile(
             "(.*/)?([^/]+/(geometry|textures)\\.bin|[^/]*cartypeinfo[^/]*"
-            + "|[^/]*secondary_logo[^/]*|[^/]*manufacturer[^/]*|[^/]*\.nfsms)");
+            + "|[^/]*secondary_logo[^/]*|[^/]*manufacturer[^/]*|[^/]*\\.nfsms)");
 
     // an archive's files worth keeping for convert, its paths with / in them
     static boolean wanted(String path) {
