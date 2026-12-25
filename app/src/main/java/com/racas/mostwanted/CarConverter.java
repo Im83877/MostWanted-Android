@@ -920,7 +920,8 @@ final class CarConverter {
                 int o = 0;
                 while (o + 4 <= m.length && m[o] == 0x11 && m[o + 1] == 0x11 && m[o + 2] == 0x11 && m[o + 3] == 0x11) o += 4;
                 for (; o + 80 <= m.length; o += 80) {
-                    boolean dup = false;
+                    for (int i = 4; i < 16; i++) if (m[o + i] != 0) { m[o + i] = 0; moved = true; }
+                                    boolean dup = false;
                     for (int i = 0; i + 80 <= all.n; i += 80) if (java.util.Arrays.equals(all.a, i, i + 80, m, o, o + 80)) dup = true;
                     if (!dup) all.add(m, o, 80);
                 }
