@@ -1,6 +1,7 @@
 #include "common/options.h"
 #include "core/input.h"
 #include "kernel/kernel.h"
+#include "core/log.h"
 #include <cstdint>
 #include <cstdio>
 
@@ -35,6 +36,7 @@ void AutoDriverFrame(X86Context& ctx) {
   if (Opt().cheat_switch_car != switch_was) {
     switch_was = Opt().cheat_switch_car;
     uint32_t arr = kernel::R32(0x495ea4), n = kernel::R32(0x495eac);
+    LOGR("switch car: arr %x n %u first %x last %x", arr, n, arr ? kernel::R32(arr) : 0, arr && n ? kernel::R32(arr + (n - 1) * 4) : 0);
     if (arr && n > 1 && n < 64) {
       uint32_t first = kernel::R32(arr), last = kernel::R32(arr + (n - 1) * 4);
       kernel::W32(arr, last);

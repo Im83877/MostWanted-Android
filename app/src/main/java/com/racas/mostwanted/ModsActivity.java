@@ -52,7 +52,7 @@ public class ModsActivity extends Activity {
     private static final String LOADER_VERSION = "1.0.0";
 
     // flat: a dark ground, one orange for what acts
-    private static final int BG = 0xFFFFFFFF, SURFACE = 0xFFF2F5FA, LINE = 0xFFD6DEE9;
+    private static final int BG = 0xFFFFFFFF, SURFACE = 0xE6FFFFFF, LINE = 0xFFD6DEE9;
     private static final int TEXT = 0xFF14202E, MUTED = 0xFF5B6B7F, ACCENT = 0xFF1565D8, ON_ACCENT = 0xFFFFFFFF;
     private static final String PREFS = "mods", LANG = "lang";
     private static final String[][] LANGS = {{"en", "EN"}, {"in", "ID"}};
@@ -139,7 +139,7 @@ public class ModsActivity extends Activity {
 
         if (two) {
             LinearLayout root = new LinearLayout(this);
-            root.setBackgroundColor(BG);
+            root.setBackground(bgDrawable());
 
             ScrollView left = new ScrollView(this);  // fits a tablet as is; scrolls only on a short landscape phone
             left.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -167,10 +167,21 @@ public class ModsActivity extends Activity {
             col.addView(carsHead, spaced(dp(8)));
             col.addView(carList);
             ScrollView scroll = new ScrollView(this);
-            scroll.setBackgroundColor(BG);
+            scroll.setBackground(bgDrawable());
             scroll.addView(col);
             setContentView(scroll);
         }
+    }
+
+
+    // white and blue, over Hinata: the picture under a white veil so the words stay readable
+    private android.graphics.drawable.Drawable bgDrawable() {
+        android.graphics.drawable.BitmapDrawable pic =
+                new android.graphics.drawable.BitmapDrawable(getResources(),
+                        android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.mods_bg));
+        pic.setGravity(android.view.Gravity.FILL);
+        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                pic, new android.graphics.drawable.ColorDrawable(0xD9FFFFFF)});
     }
 
     private LinearLayout column() {
