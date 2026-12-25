@@ -64,8 +64,22 @@ void AutoDriverFrame(X86Context& ctx) {
              e0 ? kernel::R32(e0 + 4) : 0, e1 ? kernel::R32(e1 + 4) : 0);
         if (e0 && e1) {
           uint32_t v0 = kernel::R32(e0 + 4), v1 = kernel::R32(e1 + 4);
-          kernel::W32(e0 + 4, v1);
-          kernel::W32(e1 + 4, v0);
+          auto cari = [](uint32_t v) -> uint32_t {
+            uint32_t c = v ? kernel::R32(v + 4) : 0;
+            if (!c) return 0;
+            uint32_t b = kernel::R32(c + 4), e = kernel::R32(c + 8);
+            for (uint32_t p = b; p && p < e && p < b + 0x400; p += 8)
+              if (kernel::R32(p) == 0x12020) return p;
+            return 0;
+          };
+          uint32_t c0 = cari(v0), c1 = cari(v1);
+          LOGR("switch car: comp entry %x/%x comp %x/%x", c0, c1,
+               c0 ? kernel::R32(c0 + 4) : 0, c1 ? kernel::R32(c1 + 4) : 0);
+          if (c0 && c1) {
+            uint32_t p0 = kernel::R32(c0 + 4), p1 = kernel::R32(c1 + 4);
+            kernel::W32(c0 + 4, p1);
+            kernel::W32(c1 + 4, p0);
+          }
         }
       }
     }
