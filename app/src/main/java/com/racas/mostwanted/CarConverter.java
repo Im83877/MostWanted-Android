@@ -2284,6 +2284,49 @@ final class CarConverter {
             return base + align(8, al) + index * el;
         }
 
+        // an array field grown to count elements: the value moves to the bin's end, its fixups with it
+        boolean resizeField(String cls, String node, String field, int count) {
+            int c = attribKey(cls), fk = attribKey(field);
+            VltClass vc = classes.get(c);
+            if (vc == null) return false;
+            int[] d = vc.fields.get(fk);
+            if (d == null || (d[4] & 1) == 0 || (d[4] & 2) != 0) return false;
+            Integer nodeAt = colls.get(pair(c, attribKey(node)));
+            if (nodeAt == null) return false;
+            byte[] h = read(nodeAt + 20, 8);
+            int ne = i32(h, 0), nt = i32(h, 4) & 0xFFFF;
+            int ents = nodeAt + 32 + nt * 4;
+            for (int e = 0; e < ne; e++) {
+                byte[] ent = read(ents + e * 12, 12);
+                if (i32(ent, 0) != fk) continue;
+                if ((u16(ent, 10) & 0x20) != 0) return false;
+                int[] f = allFix(ents + e * 12 + 4);
+                if (f == null) return false;
+                int base = f[3], cap = u16(bin.a, base + 2), el = u16(bin.a, base + 4);
+                if (cap >= count) return true;
+                Integer alObj = aligns.get(pair(c, fk));
+                int al = alObj == null ? 4 : alObj;
+                int head = align(8, al), oldSize = head + cap * el, newSize = head + count * el;
+                int nb = align(bin.n, 16);
+                bin.zeros(nb - bin.n);
+                bin.add(new byte[newSize]);
+                System.arraycopy(bin.a, base, bin.a, nb, oldSize);
+                put16(bin.a, nb + 2, count);
+                for (int q = base; q < base + oldSize; q += 4) {
+                    int[] bf = binFix.get(q);
+                    if (bf != null) {
+                        int[] moved = {nb + q - base, bf[1], bf[2], bf[3]};
+                        newFixBin.add(moved);
+                        binFix.put(moved[0], moved);
+                    }
+                }
+                f[3] = nb;
+                addFixVlt(new int[] {ents + e * 12 + 4, f[1], f[2], nb});
+                return true;
+            }
+            return false;
+        }
+
         // null, or why not
         String setValue(String cls, String node, String field, int index, String member, String text) {
             Place p = fieldPlace(cls, node, field, index);
@@ -2295,7 +2338,7 @@ final class CarConverter {
                 Integer m = MEMBERS.get(member);
                 if (m == null) return "unknown member " + member;
                 at = m;
-                raw = member.equals("Collection") || member.equals("Class") ? ints(attribKey(text)) : packFloat(text);
+                raw = member.equals("Collection") || member.equals("Class") ? ints(attribKey(text)) : member.equals("Level") ? ints(Integer.parseInt(text)) : packFloat(text);
             } else {
                 String type = typeNames.get(p.def[0]);
                 raw = packScalar(text, type == null ? "" : type, p.def[2]);
@@ -2419,8 +2462,8 @@ final class CarConverter {
 
     private static final Map<String, Integer> MEMBERS = new HashMap<>();
     static {
-        String[] names = {"Front", "Rear", "X", "Y", "Z", "W", "DegPerG", "DegPerSec", "MaxG", "Class", "Collection"};
-        int[] at = {0, 4, 0, 4, 8, 12, 0, 4, 8, 0, 4};
+        String[] names = {"Front", "Rear", "X", "Y", "Z", "W", "DegPerG", "DegPerSec", "MaxG", "Class", "Collection", "Level"};
+        int[] at = {0, 4, 0, 4, 8, 12, 0, 4, 8, 0, 4, 12};
         for (int i = 0; i < names.length; i++) MEMBERS.put(names[i], at[i]);
     }
 
@@ -2467,7 +2510,6 @@ final class CarConverter {
             if (t.isEmpty()) continue;
             String[] w = t.split("\\s+");
             String op = w[0], cls = w.length > 1 ? w[1] : "";
-            if (cls.equals("emitterdata") || cls.equals("emittergroup") || cls.equals("shiftpattern") || cls.equals("engineaudio")) continue;
             Vault v = cls.equals("frontend") ? fe : main;
             if (op.equals("add_node") && w.length >= 4) {
                 if (v.addNode(cls, w[2], w[3])) done++;
@@ -2485,9 +2527,6 @@ final class CarConverter {
                 Matcher m = FIELD.matcher(w[3]);
                 if (!m.matches()) continue;
                 String name = m.group(1);
-                // the sound classes are filtered out, so their references
-                // must not be written either or the car goes silent
-                if (name.equals("engineaudio") || name.equals("ShiftSND") || name.equals("TurboSND")) { skipped.merge("sound reference " + name, 1, Integer::sum); continue; }
                 int index = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
                 String member = w.length > 5 ? w[4] : null, text = w[w.length - 1];
                 if (!v.has(cls, node)) {
@@ -2502,7 +2541,10 @@ final class CarConverter {
                 if (why != null) skipped.merge(cls + "." + name + ": " + why, 1, Integer::sum);
                 else done++;
             } else if ((op.equals("add_field") || op.equals("resize_field")) && w.length > 3) {
-                skipped.merge(op + " " + cls + "." + w[3], 1, Integer::sum);
+                int count = 1;
+                if (w.length > 4) { try { count = Integer.parseInt(w[4]); } catch (NumberFormatException e) { count = 1; } }
+                if (v.has(cls, w[2]) && v.resizeField(cls, w[2], w[3], count)) done++;
+                else skipped.merge(op + " " + cls + "." + w[3], 1, Integer::sum);
             }
         }
         log.accept("vault: " + done + " script lines applied");
