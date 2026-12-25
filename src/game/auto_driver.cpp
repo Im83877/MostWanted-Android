@@ -29,6 +29,18 @@ static int PaksaShortcut() {
 }
 
 void AutoDriverFrame(X86Context& ctx) {
+  // SWITCH CAR experiment: racers array at *0x495ea4, count at *0x495eac, player is the last entry
+  // (ForceAIControl's arg picks first vs last). Swap last with first and see who the game controls.
+  static bool switch_was = false;
+  if (Opt().cheat_switch_car != switch_was) {
+    switch_was = Opt().cheat_switch_car;
+    uint32_t arr = kernel::R32(0x495ea4), n = kernel::R32(0x495eac);
+    if (arr && n > 1 && n < 64) {
+      uint32_t first = kernel::R32(arr), last = kernel::R32(arr + (n - 1) * 4);
+      kernel::W32(arr, last);
+      kernel::W32(arr + (n - 1) * 4, first);
+    }
+  }
   static int panggil_ke = 0;
   static int frame = 0;
   static bool shortcut_sudah = false;

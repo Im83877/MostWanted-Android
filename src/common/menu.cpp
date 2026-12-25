@@ -255,7 +255,7 @@ enum RowId { kRenderResolution, kMaxFps, kVsync, kFpsCounter, kAniso, kAudioOutp
              kAntiAliasing, kFpsPosition, kFpsTemps, kStickMode, kBloom, kFog, kDonate, kGithub, kYoutube, kFpsUsage,
              kReflections, kParticles, kRain, kRainDrops, kShadows, kRoadReflections,
              kCheatNos, kCheatSpeedbreaker, kCheatCash, kCheatNoPolice, kCheatUnlockAll,
-             kSkipMovies, kYellowTint, kNightMode, kMotionBlur, kShaderPreload, kCheatDragShift, kCheatNoTraffic, kCheatAutoDriver, kCheatNoSpike, kCheatCustomHeat, kCheatRewardMult, kCheatFullJunkman,
+             kSkipMovies, kYellowTint, kNightMode, kMotionBlur, kShaderPreload, kCheatDragShift, kCheatNoTraffic, kCheatAutoDriver, kCheatSwitchCar, kCheatNoSpike, kCheatCustomHeat, kCheatRewardMult, kCheatFullJunkman,
              kTexturePacks, kTextureResolution, kIrhamDonate, kIrhamGithub, kIrhamFacebook };
 
 using rows::Kind;
@@ -320,6 +320,7 @@ constexpr Row kCheatRows[] = {
     {Kind::Value, kCheatNoTraffic, "NO TRAFFIC"},
     {Kind::Value, kCheatDragShift, "AUTO SHIFT IN DRAG"},
     {Kind::Value, kCheatAutoDriver, "AUTO DRIVER"},
+    {Kind::Value, kCheatSwitchCar, "SWITCH CAR"},
     {Kind::Value, kCheatNoSpike, "NO SPIKE"},
     {Kind::Value, kCheatCustomHeat, "CUSTOM HEAT"},
     {Kind::Value, kCheatRewardMult, "BOUNTY+CASH X"},
@@ -405,6 +406,7 @@ bool* ToggleFlag(Settings& s, int id) {
         case kCheatUnlockAll: return &o.cheat_unlock_all;
         case kCheatDragShift: return &o.cheat_drag_shift;
     case kCheatAutoDriver: return &o.cheat_auto_driver;
+        case kCheatSwitchCar: return &o.cheat_switch_car;
     case kCheatNoSpike: return &o.cheat_no_spike;
     case kCheatFullJunkman: return &o.cheat_full_junkman;
         case kCheatNoTraffic: return &o.cheat_no_traffic;
