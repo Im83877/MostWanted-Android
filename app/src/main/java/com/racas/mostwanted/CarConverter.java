@@ -905,6 +905,22 @@ final class CarConverter {
         return merged + dropped > 0;
     }
 
+
+    // light and exhaust markers live in BASE_B on the disc; a mod scatters them over attachments and lamp solids,
+    // where the game never looks, so the glare and flame effects stay off
+    private static boolean moveMarkersToBase(List<Solid> solids) {
+        Solid base = null;
+        for (Solid x : solids) if (x.name.endsWith("_BASE_B") && !x.name.contains("STYLE")) base = x;
+        if (base == null) return false;
+        boolean moved = false;
+        for (Solid x : solids) {
+            if (x == base || x.name.contains("TIRE") || x.name.contains("WHEEL")) continue;
+            for (byte[] m : x.mark) if (!base.mark.contains(m)) { base.mark.add(m); moved = true; }
+            x.mark.clear();
+        }
+        return moved;
+    }
+
     // a body and an attachment over a solid's 16 bit vertex count together: both thinned by as much till they fit. Left
     // out, the attachment stayed in its slot, which never draws, and the car lost its panels
     private static boolean fitMerge(Solid body, Solid part) {
@@ -1221,6 +1237,7 @@ final class CarConverter {
         for (Solid s : solids)
             if (s.groups == null || s.ib == null || s.vb.size() != s.ngroups || s.groups.length != s.ngroups * 96) return;
         boolean merged = mergeAttachments(solids, log);
+        merged |= moveMarkersToBase(solids);
         if (!merged && geometry.length() <= MAX_GEOMETRY + (64L << 10)) return;
         reduceLods(solids, log);
         for (Solid tq : solids) if (tq.name.contains("TIRE")) log.accept("tire " + tq.name + " " + String.format("%08x", tq.hash) + " v" + tq.verts + " t" + tq.tris + " g" + tq.ngroups);
@@ -2913,6 +2930,7 @@ final class CarConverter {
         // thinned first, each attachment alone, so the body they go into stays under a solid's vertex count
         reduceLods(solids, log);
         mergeAttachments(solids, log);
+        moveMarkersToBase(solids);
         fillWheelLods(solids, log);
         List<Texture> tex = readModTextures(mt); addGlobalTextures(mod, tex, solids, car, log);
 
