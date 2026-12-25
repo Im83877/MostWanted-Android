@@ -986,6 +986,7 @@ final class CarConverter {
         if (((bodyIndices + partIndices) & 1) != 0) ib.zeros(2);  // the disc's index chunks end on 4 bytes
         body.ib = ib.bytes();
         body.groups = cat(body.groups, groups);
+        body.mark.addAll(part.mark);
         body.vb.addAll(part.vb);
         body.ngroups += part.ngroups;
         body.verts += part.verts;
