@@ -1882,8 +1882,8 @@ final class CarConverter {
                                 int v = t.px[i + j] & 255, w = 0;
                                 for (int k = 0; k < 4; k++) {
                                     int idx = (v >> (k * 2)) & 3;
-                                    int m = idx == 0 ? 1 : idx == 1 ? 0 : 2;
-                                    w |= m << (k * 2);
+                                    int mm = idx == 0 ? 1 : idx == 1 ? 0 : 2;
+                                    w |= mm << (k * 2);
                                 }
                                 t.px[i + j] = (byte) w;
                             }
