@@ -52,8 +52,8 @@ public class ModsActivity extends Activity {
     private static final String LOADER_VERSION = "1.0.0";
 
     // flat: a dark ground, one orange for what acts
-    private static final int BG = 0xFF111317, SURFACE = 0xFF1A1D23, LINE = 0xFF2A2E36;
-    private static final int TEXT = 0xFFEDEEF0, MUTED = 0xFF8D939E, ACCENT = 0xFFFF7A00, ON_ACCENT = 0xFF111317;
+    private static final int BG = 0xFFFFFFFF, SURFACE = 0xFFF2F5FA, LINE = 0xFFD6DEE9;
+    private static final int TEXT = 0xFF14202E, MUTED = 0xFF5B6B7F, ACCENT = 0xFF1565D8, ON_ACCENT = 0xFFFFFFFF;
     private static final String PREFS = "mods", LANG = "lang";
     private static final String[][] LANGS = {{"en", "EN"}, {"in", "ID"}};
 
@@ -598,6 +598,7 @@ public class ModsActivity extends Activity {
                     .setTitle(R.string.storage_access)
                     .setMessage(R.string.mods_need_access)
                     .setPositiveButton(R.string.mods_play, (d, w) -> play())
+                .setNeutralButton(R.string.mods_view_log, (d, w) -> showLog())
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
             return false;
@@ -746,7 +747,8 @@ public class ModsActivity extends Activity {
     }
 
     private void install(String name, File file) {
-        dialog = progress(name, R.string.mods_converting, false);  // nothing stops halfway from here
+        dialog = progress(name, R.string.mods_converting, false);
+        try { File ld = new File(new File(Environment.getExternalStorageDirectory(), MostWantedActivity.SHARED), "logs"); ld.mkdirs(); new java.io.FileWriter(new File(ld, "install.log"), false).close(); } catch (Exception ignored) {}  // nothing stops halfway from here
         new Thread(() -> {
             ModInstaller.Installed result = null;
             String error = null;
@@ -804,6 +806,31 @@ public class ModsActivity extends Activity {
                 .setPositiveButton(R.string.mods_play, (d, w) -> play())
                 .setNegativeButton(R.string.close, null)
                 .show();
+    }
+
+
+    // the converter's own words about the install: what went in, what it could not read, what failed
+    private void showLog() {
+        String text;
+        try {
+            File f = new File(new File(new File(Environment.getExternalStorageDirectory(), MostWantedActivity.SHARED), "logs"), "install.log");
+            byte[] b = Files.readAllBytes(f.toPath());
+            int from = Math.max(0, b.length - 30000);
+            text = new String(b, from, b.length - from, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            text = getString(R.string.mods_no_log);
+        }
+        TextView t = text(text, 12, TEXT, false);
+        t.setTypeface(android.graphics.Typeface.MONOSPACE);
+        t.setPadding(dp(16), dp(8), dp(16), dp(8));
+        ScrollView sc = new ScrollView(this);
+        sc.addView(t);
+        dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.mods_view_log)
+                .setView(sc)
+                .setPositiveButton(R.string.close, null)
+                .show();
+        sc.post(() -> sc.fullScroll(View.FOCUS_DOWN));
     }
 
     private void tell(int title, String text) {

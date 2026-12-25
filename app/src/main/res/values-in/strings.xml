@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Indonesian (Android's "in" covers id too) -->
 <resources>
-    <string name="port_credit">Port oleh Rangga Casper</string>
+    <string name="port_credit">Modifikasi mod by Bang Irham\nPort oleh Rangga Casper</string>
     <string name="donate">Donasi</string>
+    <string name="rangga_credit">Port oleh Rangga Casper</string>
+    <string name="irham_credit">Modifikasi mod by Bang Irham</string>
+    <string name="irham_desc">ModLoader universal mobil add-on, cheat menu, auto driver dan perbaikan untuk port ini.</string>
+    <string name="donate_irham">Donasi</string>
     <string name="credits">Kredit</string>
     <string name="close">Tutup</string>
 
@@ -105,4 +109,6 @@
     <string name="mods_reading_files">Membaca arsip… %1$s file</string>
     <string name="mods_remove_pack_text">Hapus %1$s? Tekstur asli game akan kembali.</string>
     <string name="mods_remove_text">Hapus %1$s? Save game tetap ada, tetapi mobil ini keluar dari daftar mobilnya.</string>
+    <string name="mods_view_log">Lihat log</string>
+    <string name="mods_no_log">Belum ada log pemasangan.</string>
 </resources>
