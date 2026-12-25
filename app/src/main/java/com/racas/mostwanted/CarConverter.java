@@ -2511,7 +2511,7 @@ final class CarConverter {
             String t = line.trim();
             if (t.isEmpty()) continue;
             java.util.List<String> toks = new ArrayList<>();
-                Matcher tm = Pattern.compile("\"([^\"]*)\"|\S+").matcher(t);
+                Matcher tm = Pattern.compile("\"([^\"]*)\"|\\S+").matcher(t);
                 while (tm.find()) toks.add(tm.group(1) != null ? tm.group(1) : tm.group());
                 String[] w = toks.toArray(new String[0]);
             String op = w[0], cls = w.length > 1 ? w[1] : "";
