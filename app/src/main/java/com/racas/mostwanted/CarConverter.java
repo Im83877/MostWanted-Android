@@ -2338,7 +2338,10 @@ final class CarConverter {
             int at = 0;
             byte[] raw;
             if (member != null) {
-                if (member.equals("Class") && !classes.containsKey(attribKey(text))) return "unknown class " + text;
+                if (member.equals("Class") && !classes.containsKey(attribKey(text))) {
+                    if (field.equals("TurboSND")) text = "turbosfx";
+                    else return "unknown class " + text;
+                }
                 Matcher mm = Pattern.compile("M\\[(\\d+),(\\d+)\\]").matcher(member);
                 if (mm.matches()) {
                     at = ((Integer.parseInt(mm.group(1)) - 1) * 4 + Integer.parseInt(mm.group(2)) - 1) * 4;
@@ -2351,14 +2354,19 @@ final class CarConverter {
                 }
             } else {
                 String type = typeNames.get(p.def[0]);
-                if (type != null && type.contains("Text")) {
-                    if (p.bin < 0) return "text inline";
-                    setText(p.bin, text);
-                    return null;
-                }
-                raw = packScalar(text, type == null ? "" : type, p.def[2]);
+                if (type != null && (type.contains("Text") || type.contains("Char"))) {
+                    if (p.def[2] > 4) {
+                        raw = new byte[p.def[2]];
+                        byte[] tb = latin(text);
+                        System.arraycopy(tb, 0, raw, 0, Math.min(tb.length, raw.length - 1));
+                    } else {
+                        if (p.bin < 0) return "text inline type=" + type + " size=" + p.def[2];
+                        setText(p.bin, text);
+                        return null;
+                    }
+                } else raw = packScalar(text, type == null ? "" : type, p.def[2]);
             }
-            if (raw == null) return "value " + text;
+            if (raw == null) return "value " + text + " type=" + (member == null ? typeNames.get(p.def[0]) : member) + " size=" + p.def[2] + " bin=" + p.bin + " inline=" + p.inline;
             if (p.inline >= 0) write(p.inline + at, raw);
             else System.arraycopy(raw, 0, bin.a, p.bin + at, raw.length);
             return null;
