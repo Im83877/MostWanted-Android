@@ -37,6 +37,17 @@ void AutoDriverFrame(X86Context& ctx) {
     switch_was = Opt().cheat_switch_car;
     uint32_t arr = kernel::R32(0x495ea4), n = kernel::R32(0x495eac);
     LOGR("switch car: arr %x n %u first %x last %x", arr, n, arr ? kernel::R32(arr) : 0, arr && n ? kernel::R32(arr + (n - 1) * 4) : 0);
+    {
+      uint32_t mgr = kernel::R32(0x48fc50);
+      uint32_t cnt = mgr ? kernel::R32(mgr + 0x1a20) : 0;
+      LOGR("switch car: mgr %x racers %u", mgr, cnt);
+      for (uint32_t i = 0; mgr && i < cnt && i < 16; i++) {
+        uint32_t r = mgr + 0x20 + i * 0x1a0;
+        LOGR("racer %u: %x %x %x %x %x %x %x %x", i,
+             kernel::R32(r), kernel::R32(r+4), kernel::R32(r+8), kernel::R32(r+0xc),
+             kernel::R32(r+0x10), kernel::R32(r+0x14), kernel::R32(r+0x18), kernel::R32(r+0x1c));
+      }
+    }
     if (arr && n > 1 && n < 64) {
       uint32_t first = kernel::R32(arr), last = kernel::R32(arr + (n - 1) * 4);
       kernel::W32(arr, last);
