@@ -2791,7 +2791,7 @@ final class CarConverter {
         String named = car.toLowerCase(Locale.ROOT);
         String chosen = null;
         for (String k : scripts)
-            if (k.substring(k.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT).contains(named)) { chosen = k; break; }
+            if (k.substring(k.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "").contains(named)) { chosen = k; break; }
         if (chosen == null)
             for (String k : scripts)
                 if (k.substring(k.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT).contains("install")) { chosen = k; break; }
