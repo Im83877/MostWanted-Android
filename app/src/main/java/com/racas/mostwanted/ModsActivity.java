@@ -598,7 +598,6 @@ public class ModsActivity extends Activity {
                     .setTitle(R.string.storage_access)
                     .setMessage(R.string.mods_need_access)
                     .setPositiveButton(R.string.mods_play, (d, w) -> play())
-                .setNeutralButton(R.string.mods_view_log, (d, w) -> showLog())
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
             return false;
@@ -804,6 +803,7 @@ public class ModsActivity extends Activity {
                 .setTitle(R.string.mods_done)
                 .setMessage(msg)
                 .setPositiveButton(R.string.mods_play, (d, w) -> play())
+                .setNeutralButton(R.string.mods_view_log, (d, w) -> showLog())
                 .setNegativeButton(R.string.close, null)
                 .show();
     }
