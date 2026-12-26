@@ -839,3 +839,13 @@ X86_FUNC(sub_00215CC0) {
     if (game::g_nis > 0) game::g_nis--;
     LOGR("music: cutscene ended (flow %u, %d playing)", kernel::R32(0x4936B8), game::g_nis.load());
 }
+
+// Unlimiter DisappearingWheelsFix, Xbox-nya: CarPartCuller per part (0x24A580, thiscall, this = CarPartInfo,
+// IsVisible di +0x18). Aslinya nulis 0 di 0x24A7A0 kalau part ketutup semua plane; PC Unlimiter ganti byte itu
+// jadi 1. Di sini habis aslinya jalan IsVisible dipaksa 1, ban nggak ilang lagi dekat tembok/kamera.
+X86_EXTERN_FUNC(__imp__sub_0024A580);
+X86_FUNC(sub_0024A580) {
+    uint32_t part = ctx.ecx;
+    __imp__sub_0024A580(ctx, base);
+    if (part && mem::IsCommitted(part + 0x18)) kernel::G<uint8_t>(part + 0x18) = 1;
+}
