@@ -3169,6 +3169,13 @@ final class CarConverter {
                         s.name, f32(s.head, 0x20), f32(s.head, 0x24), f32(s.head, 0x28),
                         f32(s.head, 0x30), f32(s.head, 0x34), f32(s.head, 0x38), f32(s.head, 0x98)));
         }
+        for (Solid s : readBuiltSolids(Files.readAllBytes(k.geometry.toPath())))
+            if (s.name.endsWith("_FRONT_TIRE_B") && s.head != null) {
+                StringBuilder hb = new StringBuilder("diag headfull " + s.name);
+                for (int o = 0; o + 4 <= Math.min(s.head.length, 0xA0); o += 4)
+                    hb.append(String.format(Locale.ROOT, " %02x:%.3f", o, f32(s.head, o)));
+                log.accept(hb.toString());
+            }
         Collections.sort(names);
         log.accept("diag solids " + k.car + " (" + names.size() + "): " + String.join(" ", names));
         for (int i = 0; i < 4; i++) {
