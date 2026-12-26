@@ -1004,7 +1004,6 @@ final class CarConverter {
         java.util.Set<String> drop = new java.util.HashSet<>();
         for (Solid s : solids) {
             if (!s.name.endsWith("_B")) continue;
-            if (!s.name.contains("TIRE") && !s.name.contains("WHEEL") && !s.name.contains("BRAKE")) continue;
             for (char lod : "ACDE".toCharArray()) {
                 String name = s.name.substring(0, s.name.length() - 1) + lod;
                 // static LOD: every level carries the B model, so the game switching
@@ -1298,7 +1297,7 @@ final class CarConverter {
         merged |= moveMarkersToBase(solids);
         merged |= fixBrakeLights(solids);
         for (Solid s : solids)
-            if (s.name.endsWith("_B") && (s.name.contains("TIRE") || s.name.contains("WHEEL") || s.name.contains("BRAKE")))
+            if (s.name.endsWith("_B"))
                 for (Solid x : solids)
                     if (x.name.startsWith(s.name.substring(0, s.name.length() - 1)) && x.verts != s.verts) merged = true;
         if (!merged && geometry.length() <= MAX_GEOMETRY + (64L << 10)) return;
