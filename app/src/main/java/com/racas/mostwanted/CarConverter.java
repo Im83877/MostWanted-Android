@@ -970,6 +970,31 @@ final class CarConverter {
         put32(s.head, 0x10, s.hash);
     }
 
+    // culling: the game hides a part it thinks the body covers. A frame body like FlipCar's
+    // leaves the front tires in that blind spot, so a wheel's bounds are widened until the
+    // game cannot call it covered
+    private static void widenWheelBounds(List<Solid> solids, Consumer<String> log) {
+        int n = 0;
+        for (Solid s : solids) {
+            if (!s.name.contains("TIRE") && !s.name.contains("WHEEL") && !s.name.contains("BRAKE")) continue;
+            if (s.head == null || s.head.length < 0xA0) continue;
+            double sum = 0;
+            for (int a = 0; a < 3; a++) {
+                float low = f32(s.head, 0x20 + a * 4) - 1f;
+                float high = f32(s.head, 0x30 + a * 4) + 1f;
+                putF(s.head, 0x20 + a * 4, low);
+                putF(s.head, 0x30 + a * 4, high);
+                double e = (double) high - (double) low;
+                sum += e * e;
+            }
+            double radius = Math.max(0.001, Math.sqrt(sum) / 2);
+            putF(s.head, 0x98, (float) radius);
+            putF(s.head, 0x9C, (float) (s.tris / radius));
+            n++;
+        }
+        if (n > 0) log.accept("geometry: widened bounds of " + n + " wheel solids against culling");
+    }
+
     // a mod wheel often ships one LOD only; the game still asks for the
     // far ones by name, and a missing name is a missing wheel
     private static void fillWheelLods(List<Solid> solids, Consumer<String> log) {
@@ -2962,6 +2987,7 @@ final class CarConverter {
         moveMarkersToBase(solids);
         fixBrakeLights(solids);
         fillWheelLods(solids, log);
+        widenWheelBounds(solids, log);
         List<Texture> tex = readModTextures(mt); addGlobalTextures(mod, tex, solids, car, log);
 
         pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
@@ -3102,6 +3128,10 @@ final class CarConverter {
                 }
             log.accept(String.format(Locale.ROOT, "diag tire %s %08x v%d t%d g%d x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f",
                     s.name, s.hash, s.verts, s.tris, s.ngroups, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]));
+            if (s.head != null && s.head.length >= 0xA0)
+                log.accept(String.format(Locale.ROOT, "diag head %s min %.3f %.3f %.3f max %.3f %.3f %.3f radius %.3f",
+                        s.name, f32(s.head, 0x20), f32(s.head, 0x24), f32(s.head, 0x28),
+                        f32(s.head, 0x30), f32(s.head, 0x34), f32(s.head, 0x38), f32(s.head, 0x98)));
         }
         Collections.sort(names);
         log.accept("diag solids " + k.car + " (" + names.size() + "): " + String.join(" ", names));
