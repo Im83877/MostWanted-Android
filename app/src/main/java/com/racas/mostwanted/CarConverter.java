@@ -1049,6 +1049,33 @@ final class CarConverter {
         return changed || !add.isEmpty();
     }
 
+
+    // a wheel whose bounding sphere meets the near plane when the camera is
+    // pushed into a wall gets culled whole; a tighter box survives it
+    private static void tightenWheelBounds(List<Solid> solids, Consumer<String> log) {
+        int n = 0;
+        for (Solid s : solids) {
+            if (!s.name.contains("TIRE") && !s.name.contains("WHEEL") && !s.name.contains("BRAKE")) continue;
+            if (s.head == null || s.head.length < 0xA0) continue;
+            float[] lo = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, hi = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+            for (double[] t : solidTriangles(s))
+                for (int i = 0; i < 9; i++) {
+                    lo[i % 3] = Math.min(lo[i % 3], (float) t[i]);
+                    hi[i % 3] = Math.max(hi[i % 3], (float) t[i]);
+                }
+            double sum = 0;
+            for (int a = 0; a < 3; a++) {
+                float c = (lo[a] + hi[a]) / 2, e = (hi[a] - lo[a]) / 4;
+                putF(s.head, 0x20 + a * 4, c - e);
+                putF(s.head, 0x30 + a * 4, c + e);
+                sum += (2.0 * e) * (2.0 * e);
+            }
+            putF(s.head, 0x98, (float) (Math.sqrt(sum) / 2));
+            n++;
+        }
+        if (n > 0) log.accept("geometry: tightened bounds of " + n + " wheel solids");
+    }
+
     // an 8 byte entry's place in a table, added if it is new
     private static int tableEntry(Buf table, byte[] entries, int at) {
         for (int i = 0; i + 8 <= table.n; i += 8)
@@ -1327,9 +1354,13 @@ final class CarConverter {
             if (s.name.endsWith("_B"))
                 for (Solid x : solids)
                     if (x.name.startsWith(s.name.substring(0, s.name.length() - 1)) && x.verts != s.verts) merged = true;
+        for (Solid s : solids)
+            if ((s.name.contains("TIRE") || s.name.contains("WHEEL")) && s.head != null && s.head.length >= 0xA0
+                    && f32(s.head, 0x30) - f32(s.head, 0x20) > 0.4f) merged = true;
         if (!merged && geometry.length() <= MAX_GEOMETRY + (64L << 10)) return;
         reduceLods(solids, log);
         fillWheelLods(solids, log);
+        tightenWheelBounds(solids, log);
         for (Solid tq : solids) if (tq.name.contains("TIRE")) log.accept("tire " + tq.name + " " + String.format("%08x", tq.hash) + " v" + tq.verts + " t" + tq.tris + " g" + tq.ngroups);
         File temp = new File(geometry.getPath() + ".new");
         Files.write(temp.toPath(), buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN")));
@@ -3024,6 +3055,7 @@ final class CarConverter {
         moveMarkersToBase(solids);
         fixBrakeLights(solids);
         fillWheelLods(solids, log);
+        tightenWheelBounds(solids, log);
         List<Texture> tex = readModTextures(mt); addGlobalTextures(mod, tex, solids, car, log);
 
         pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
