@@ -906,6 +906,32 @@ final class CarConverter {
     }
 
 
+
+    // a static part the engine asks for by LOD level can vanish on its own;
+    // merged into the body it rides with the body. Wheels and brakes move, they stay apart
+    private static boolean mergeStaticParts(List<Solid> solids, Consumer<String> log) {
+        Map<String, Solid> byName = new HashMap<>();
+        for (Solid x : solids) byName.put(x.name, x);
+        int merged = 0;
+        for (Solid part : new ArrayList<>(solids)) {
+            if (!part.name.endsWith("_B") || part.name.contains("_BODY_")) continue;
+            if (part.name.contains("TIRE") || part.name.contains("WHEEL") || part.name.contains("BRAKE")) continue;
+            if (part.name.contains("BASE") || part.name.contains("STYLE")) continue;
+            int kit = part.name.indexOf("_KIT");
+            if (kit < 0) continue;
+            int us = part.name.indexOf('_', kit + 1);
+            if (us < 0) continue;
+            Solid body = byName.get(part.name.substring(0, us + 1) + "BODY_B");
+            if (body == null || body == part) continue;
+            if (mergeSolid(body, part) || fitMerge(body, part)) {
+                solids.remove(part);
+                merged++;
+                log.accept("geometry: static part into body " + part.name);
+            }
+        }
+        return merged > 0;
+    }
+
     // light and exhaust markers live in BASE_B on the disc; a mod scatters them over attachments and lamp solids,
     // where the game never looks, so the glare and flame effects stay off
     private static boolean moveMarkersToBase(List<Solid> solids) {
@@ -1294,6 +1320,7 @@ final class CarConverter {
         for (Solid s : solids)
             if (s.groups == null || s.ib == null || s.vb.size() != s.ngroups || s.groups.length != s.ngroups * 96) return;
         boolean merged = mergeAttachments(solids, log);
+        merged |= mergeStaticParts(solids, log);
         merged |= moveMarkersToBase(solids);
         merged |= fixBrakeLights(solids);
         for (Solid s : solids)
@@ -2993,6 +3020,7 @@ final class CarConverter {
         // thinned first, each attachment alone, so the body they go into stays under a solid's vertex count
         reduceLods(solids, log);
         mergeAttachments(solids, log);
+        mergeStaticParts(solids, log);
         moveMarkersToBase(solids);
         fixBrakeLights(solids);
         fillWheelLods(solids, log);
