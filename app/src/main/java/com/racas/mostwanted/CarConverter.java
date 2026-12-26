@@ -1001,12 +1001,15 @@ final class CarConverter {
         java.util.Set<String> have = new java.util.HashSet<>();
         for (Solid s : solids) have.add(s.name);
         List<Solid> add = new ArrayList<>();
+        java.util.Set<String> drop = new java.util.HashSet<>();
         for (Solid s : solids) {
             if (!s.name.endsWith("_B")) continue;
             if (!s.name.contains("TIRE") && !s.name.contains("WHEEL") && !s.name.contains("BRAKE")) continue;
             for (char lod : "ACDE".toCharArray()) {
                 String name = s.name.substring(0, s.name.length() - 1) + lod;
-                if (have.contains(name)) continue;
+                // static LOD: every level carries the B model, so the game switching
+                // level by camera distance can never land on a level that drops the wheel
+                drop.add(name);
                 Solid c = new Solid();
                 c.flags = s.flags; c.verts = s.verts; c.ngroups = s.ngroups; c.tris = s.tris;
                 c.head = Arrays.copyOf(s.head, s.head.length);
@@ -1016,7 +1019,8 @@ final class CarConverter {
                 add.add(c); have.add(name);
             }
         }
-        if (!add.isEmpty()) { solids.addAll(add); log.accept("geometry: filled " + add.size() + " missing wheel LODs"); }
+        solids.removeIf(x -> drop.contains(x.name));
+        if (!add.isEmpty()) { solids.addAll(add); log.accept("geometry: static wheel LODs, " + add.size() + " levels from B"); }
     }
 
     // an 8 byte entry's place in a table, added if it is new
@@ -2987,7 +2991,6 @@ final class CarConverter {
         moveMarkersToBase(solids);
         fixBrakeLights(solids);
         fillWheelLods(solids, log);
-        widenWheelBounds(solids, log);
         List<Texture> tex = readModTextures(mt); addGlobalTextures(mod, tex, solids, car, log);
 
         pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
