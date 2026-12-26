@@ -997,7 +997,7 @@ final class CarConverter {
 
     // a mod wheel often ships one LOD only; the game still asks for the
     // far ones by name, and a missing name is a missing wheel
-    private static void fillWheelLods(List<Solid> solids, Consumer<String> log) {
+    private static boolean fillWheelLods(List<Solid> solids, Consumer<String> log) {
         java.util.Set<String> have = new java.util.HashSet<>();
         for (Solid s : solids) have.add(s.name);
         List<Solid> add = new ArrayList<>();
@@ -1019,8 +1019,9 @@ final class CarConverter {
                 add.add(c); have.add(name);
             }
         }
-        solids.removeIf(x -> drop.contains(x.name));
+        boolean changed = solids.removeIf(x -> drop.contains(x.name));
         if (!add.isEmpty()) { solids.addAll(add); log.accept("geometry: static wheel LODs, " + add.size() + " levels from B"); }
+        return changed || !add.isEmpty();
     }
 
     // an 8 byte entry's place in a table, added if it is new
@@ -1296,8 +1297,13 @@ final class CarConverter {
         boolean merged = mergeAttachments(solids, log);
         merged |= moveMarkersToBase(solids);
         merged |= fixBrakeLights(solids);
+        for (Solid s : solids)
+            if (s.name.endsWith("_B") && (s.name.contains("TIRE") || s.name.contains("WHEEL") || s.name.contains("BRAKE")))
+                for (Solid x : solids)
+                    if (x.name.startsWith(s.name.substring(0, s.name.length() - 1)) && x.verts != s.verts) merged = true;
         if (!merged && geometry.length() <= MAX_GEOMETRY + (64L << 10)) return;
         reduceLods(solids, log);
+        fillWheelLods(solids, log);
         for (Solid tq : solids) if (tq.name.contains("TIRE")) log.accept("tire " + tq.name + " " + String.format("%08x", tq.hash) + " v" + tq.verts + " t" + tq.tris + " g" + tq.ngroups);
         File temp = new File(geometry.getPath() + ".new");
         Files.write(temp.toPath(), buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN")));
