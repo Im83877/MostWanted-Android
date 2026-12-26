@@ -847,5 +847,5 @@ X86_EXTERN_FUNC(__imp__sub_0024A580);
 X86_FUNC(sub_0024A580) {
     uint32_t part = ctx.ecx;
     __imp__sub_0024A580(ctx, base);
-    if (part && mem::IsCommitted(part + 0x18)) kernel::G<uint8_t>(part + 0x18) = 1;
+    for (int i = 0; i < 11; i++) if (part && mem::IsCommitted(part + i * 0x20 + 0x18)) kernel::G<uint8_t>(part + i * 0x20 + 0x18) = 1;
 }

@@ -934,7 +934,7 @@ final class CarConverter {
 
     // light and exhaust markers live in BASE_B on the disc; a mod scatters them over attachments and lamp solids,
     // where the game never looks, so the glare and flame effects stay off
-    private static boolean moveMarkersToBase(List<Solid> solids) {
+    private static boolean moveMarkersToBase(List<Solid> solids, Consumer<String> log) {
         Solid base = null;
         for (Solid x : solids) if (x.name.endsWith("_BASE_B") && !x.name.contains("STYLE")) base = x;
         if (base == null) return false;
@@ -946,6 +946,7 @@ final class CarConverter {
                 int o = 0;
                 while (o + 4 <= m.length && m[o] == 0x11 && m[o + 1] == 0x11 && m[o + 2] == 0x11 && m[o + 3] == 0x11) o += 4;
                 for (; o + 80 <= m.length; o += 80) {
+                    log.accept("marker " + x.name + " " + String.format("%08x", i32(m, o)) + " p " + i32(m, o + 4) + " " + f32(m, o + 8) + " " + f32(m, o + 12) + " pos " + f32(m, o + 0x40) + " " + f32(m, o + 0x44) + " " + f32(m, o + 0x48));
                     for (int i = 4; i < 16; i++) if (m[o + i] != 0) { m[o + i] = 0; moved = true; }
                                     boolean dup = false;
                     for (int i = 0; i + 80 <= all.n; i += 80) if (java.util.Arrays.equals(all.a, i, i + 80, m, o, o + 80)) dup = true;
@@ -1348,7 +1349,7 @@ final class CarConverter {
             if (s.groups == null || s.ib == null || s.vb.size() != s.ngroups || s.groups.length != s.ngroups * 96) return;
         boolean merged = mergeAttachments(solids, log);
         merged |= mergeStaticParts(solids, log);
-        merged |= moveMarkersToBase(solids);
+        merged |= moveMarkersToBase(solids, log);
         merged |= fixBrakeLights(solids);
         for (Solid s : solids)
             if (s.name.endsWith("_B"))
@@ -1360,7 +1361,7 @@ final class CarConverter {
         if (!merged && geometry.length() <= MAX_GEOMETRY + (64L << 10)) return;
         reduceLods(solids, log);
         fillWheelLods(solids, log);
-        tightenWheelBounds(solids, log);
+        // tightenWheelBounds(solids, log); // off: culler hook handles disappearing wheels, tight bounds made tires huge
         for (Solid tq : solids) if (tq.name.contains("TIRE")) log.accept("tire " + tq.name + " " + String.format("%08x", tq.hash) + " v" + tq.verts + " t" + tq.tris + " g" + tq.ngroups);
         File temp = new File(geometry.getPath() + ".new");
         Files.write(temp.toPath(), buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN")));
@@ -3055,7 +3056,7 @@ final class CarConverter {
         moveMarkersToBase(solids);
         fixBrakeLights(solids);
         fillWheelLods(solids, log);
-        tightenWheelBounds(solids, log);
+        // tightenWheelBounds(solids, log); // off: culler hook handles disappearing wheels, tight bounds made tires huge
         List<Texture> tex = readModTextures(mt); addGlobalTextures(mod, tex, solids, car, log);
 
         pack.geometry = buildGeometry(solids, disc.load("CARS\\GALLARDO\\GEOMETRY.BIN"));
